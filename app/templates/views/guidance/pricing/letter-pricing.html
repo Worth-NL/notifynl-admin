@@ -1,7 +1,8 @@
 {% extends "content_template.html" %}
 
 {% from "components/content-metadata.html" import content_metadata %}
-{% from "components/table.html" import mapping_table, row, text_field, row_heading %}
+{% from "govuk_frontend_jinja/components/table/macro.html" import govukTable %}
+{% from "components/govuk-page-header.html" import govuk_page_header %}
 
 {# Used by the content_template.html layout, prefixes the "navigation" accessible name #}
 {% set navigation_label_prefix = 'Pricing information' %}
@@ -12,7 +13,7 @@
 
 {% block content_column_content %}
 
-  <h1 class="heading-large">Letter pricing</h1>
+  {{ govuk_page_header('Letter pricing') }}
 
   {{ content_metadata(
     data={
@@ -20,14 +21,20 @@
     }
   ) }}
 
-  {% set date_new_letter_rates_go_live = "2026-06-30" %}
+  {% set date_new_letter_rates_go_live = "2026-12-07" %}
   {% if letter_rates.last_updated | format_date_numeric < date_new_letter_rates_go_live %}
     <div class="govuk-inset-text">
       <p class="govuk-body">
-        Economy mail prices will change in July 2026.
+        Royal Mail is changing its rates. 
       </p>
+    <p class="govuk-body">On 7 December 2026:</p>
+    <ul class="govuk-list govuk-list--bullet">
+     <li>economy mail will go up by between 10.2 and 11.1 pence</li>
+     <li>second class postage will go up by between 9 and 11 pence</li>
+      <li>international mail will go down by between 87 and 89 pence</li>
+    </ul>
       <p class="govuk-body">
-        The cost will depend on the number of pages in your letter.
+        The cost will depend on the number of pages in your letter. The changes listed do not include VAT.
       </p>
     </div>
   {% endif %}
@@ -46,35 +53,46 @@
 
 <p class="govuk-body">Prices do not include VAT.</p>
 
+  {% set table_headers = [{ "text": "Paper" }] %}
+  {% for post_class in letter_rates.post_classes.values() %}
+    {% do table_headers.append({ "text": post_class }) %}
+  {% endfor %}
+
+  {% set table_rows = [] %}
+  {% for sheets in letter_rates.sheet_counts %}
+    {% set current_row = [
+      { "text": sheets ~ " sheet" ~ ('s' if sheets > 1 else '') }
+    ] %}
+    {% for post_class in letter_rates.post_classes.keys() %}
+      {% do current_row.append({
+        "text": letter_rates.get(sheet_count=sheets, post_class=post_class)|format_pennies_as_currency(long=False)
+      }) %}
+    {% endfor %}
+    {% do table_rows.append(current_row) %}
+  {% endfor %}
+
   <div class="fullscreen-content" data-notify-module="fullscreen-table">
-    {% call mapping_table(
-      caption='Letter pricing. Prices do not include VAT.',
-      field_headings=['Paper'] + letter_rates.post_classes.values()|list,
-      field_headings_visible=True,
-      caption_visible=False
-    ) %}
-      {% for sheets in letter_rates.sheet_counts %}
-        {% call row() %}
-          {% call row_heading() %} {{ sheets }} sheet{{ 's' if sheets > 1 else '' }} {% endcall %}
-          {% for post_class in letter_rates.post_classes.keys() %}
-            {{ text_field(letter_rates.get(sheet_count=sheets, post_class=post_class)|format_pennies_as_currency(long=False)) }}
-          {% endfor %}
-        {% endcall %}
-      {% endfor %}
-    {% endcall %}
+    {{ govukTable({
+      "caption": "Letter pricing. Prices do not include VAT.",
+      "captionClasses": "govuk-visually-hidden",
+      "classes": "notify-table notify-table--body-small",
+      "firstCellIsHeader": true,
+      "head": table_headers,
+      "rows": table_rows
+    }) }}
   </div>
 
-<h2 class="heading-small">Save money with economy mail</h2>
+<h2 class="govuk-heading-s">Save money with economy mail</h2>
 
 <p class="govuk-body">Royal Mail’s economy mail service is up to 9 pence cheaper than second class and takes between 3 and 6 working days to arrive.</p>
 
 <p class="govuk-body">See <a class="govuk-link govuk-link--no-visited-state" href="{{ url_for('main.guidance_delivery_times', _anchor='letters') }}">delivery times</a>.</p>
 
-<h2 class="heading-small">Tracked delivery</h2>
+<h2 class="govuk-heading-s">Tracked delivery</h2>
 
 <p class="govuk-body">GOV.UK Notify does not offer a tracked delivery service.</p>
 
-<h2 class="heading-small">International letters</h2>
+<h2 class="govuk-heading-s">International letters</h2>
 
 <p class="govuk-body">GOV.UK Notify checks for international addresses and will automatically charge you the correct postage.</p>
 

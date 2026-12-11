@@ -1,15 +1,13 @@
-{% extends "withoutnav_template.html" %}
+{% extends "content_template.html" %}
 {% from "components/content-metadata.html" import content_metadata %}
+{% from "components/govuk-page-header.html" import govuk_page_header %}
 
 {% block per_page_title %}
   Privacyverklaring: hoe we jouw gegevens gebruiken
 {% endblock %}
 
-{% block maincolumn_content %}
-
-<div class="govuk-grid-row">
-  <div class="govuk-grid-column-two-thirds">
-    <h1 class="heading-large">Privacyverklaring: hoe we jouw gegevens gebruiken</h1>
+{% block content_column_content %}
+    {{ govuk_page_header('Privacyverklaring: hoe we jouw gegevens gebruiken') }}
 
     {{ content_metadata(
       data={
@@ -17,7 +15,7 @@
       }
     ) }}
 
-    <h2 class="heading-medium" id="who-we-are">Wie we zijn</h2>
+    <h2 class="govuk-heading-m" id="who-we-are">Wie we zijn</h2>
 
     <p class="govuk-body">NotifyNL is een dienst waarmee teams van publieke diensten in Nederland e-mails, sms-berichten en brieven kunnen sturen naar gebruikers van hun dienst.</p>
 
@@ -25,7 +23,7 @@
 
     <p class="govuk-body">Organisaties die meldingen versturen via NotifyNL zijn de verantwoordelijken voor de verwerking van gegevens en het Worth is de verwerker. De verantwoordelijke moet u informeren over wat zij doen met uw persoonsgegevens.</p>
 
-    <h2 class="heading-medium" id="what-data-we-collect-from-you">Welke gegevens we van je verzamelen</h2>
+    <h2 class="govuk-heading-m" id="what-data-we-collect-from-you">Welke gegevens we van je verzamelen</h2>
 
     <p class="govuk-body">De persoonsgegevens die we verzamelen van medewerkers in de publieke sector die een NotifyNL-account aanmaken zijn:</p>
 
@@ -38,11 +36,11 @@
 
     <p class="govuk-body">De rechtsgrondslag voor het verwerken van deze gegevens is ‘publieke taak’ – zodat je toegang kunt krijgen tot NotifyNL om meldingen te versturen naar gebruikers van je publieke dienst.</p>
 
-    <h2 class="heading-medium" id="why-we-need-your-data">Waarom we je gegevens nodig hebben</h2>
+    <h2 class="govuk-heading-m" id="why-we-need-your-data">Waarom we je gegevens nodig hebben</h2>
 
     <p class="govuk-body">We hebben je persoonsgegevens nodig om ervoor te zorgen dat alleen bevoegde gebruikers NotifyNL kunnen gebruiken om meldingen te versturen.</p>
 
-    <h2 class="heading-medium" id="what-we-do-with-your-data">Wat we met je gegevens doen</h2>
+    <h2 class="govuk-heading-m" id="what-we-do-with-your-data">Wat we met je gegevens doen</h2>
 
     <p class="govuk-body">We gebruiken je gegevens om te controleren dat je toegang hebt tot NotifyNL en om je activiteiten bij te houden tijdens het gebruik ervan. Hiervoor maken we gebruik van externe leveranciers.</p>
 
@@ -55,7 +53,7 @@
 
     <p class="govuk-body">We delen je gegevens alleen als we dat wettelijk verplicht zijn – bijvoorbeeld door een gerechtelijk bevel, of om fraude of andere criminaliteit te voorkomen.</p>
 
-    <h2 class="heading-medium" id="how-long-we-keep-your-data">Hoe lang we je gegevens bewaren</h2>
+    <h2 class="govuk-heading-m" id="how-long-we-keep-your-data">Hoe lang we je gegevens bewaren</h2>
 
     <p class="govuk-body">We bewaren je persoonsgegevens zolang je een NotifyNL-account hebt.</p>
 
@@ -71,21 +69,21 @@
 
     <p class="govuk-body">Om beveiligingsaudits uit te kunnen voeren, bewaren we je e-mailadres en IP-adressen nog 1 jaar voordat we ze verwijderen.</p>
 
-    <h2 class="heading-medium" id="where-your-data-is-processed">Waar je gegevens worden verwerkt en opgeslagen</h2>
+    <h2 class="govuk-heading-m" id="where-your-data-is-processed">Waar je gegevens worden verwerkt en opgeslagen</h2>
 
     <p class="govuk-body">We ontwerpen, bouwen en beheren onze systemen om ervoor te zorgen dat je gegevens zo veilig mogelijk zijn in elke fase, zowel tijdens verwerking als opslag.</p>
 
     <p class="govuk-body">Uw persoonsgegevens worden verwerkt in het Verenigd Koninkrijk en in de Europese Economische Ruimte (EER).</p>
 
-    <h2 class="heading-medium" id="how-we-protect-your-data">Hoe we je gegevens beschermen en beveiligen</h2>
+    <h2 class="govuk-heading-m" id="how-we-protect-your-data">Hoe we je gegevens beschermen en beveiligen</h2>
 
     <p class="govuk-body">We doen er alles aan om je gegevens veilig te houden. Om ongeoorloofde toegang of openbaarmaking te voorkomen hebben we technische en organisatorische maatregelen genomen om de gegevens die we over je verzamelen te beveiligen – bijvoorbeeld door je gegevens met verschillende niveaus van versleuteling te beschermen. We zorgen er ook voor dat derden waarmee we samenwerken verplicht zijn alle persoonsgegevens die ze namens ons verwerken veilig te houden.</p>
 
-    <h2 class="heading-medium" id="childrens-privacy-protection">Bescherming van de privacy van kinderen</h2>
+    <h2 class="govuk-heading-m" id="childrens-privacy-protection">Bescherming van de privacy van kinderen</h2>
 
     <p class="govuk-body">We begrijpen hoe belangrijk het is om de privacy van kinderen online te beschermen. Onze diensten zijn niet ontworpen voor of bewust gericht op kinderen van 13 jaar of jonger. Het is niet ons beleid om bewust gegevens te verzamelen of te bewaren over personen jonger dan 13 jaar.</p>
 
-    <h2 class="heading-medium" id="your-rights">Wat zijn je rechten</h2>
+    <h2 class="govuk-heading-m" id="your-rights">Wat zijn je rechten</h2>
 
     <p class="govuk-body">Je hebt het recht om het volgende te verzoeken:</p>
 
@@ -103,11 +101,11 @@
       <li>vragen dat de verwerking van je persoonsgegevens in bepaalde omstandigheden wordt beperkt</li>
     </ul>
 
-    <h2 class="heading-medium" id="changes-to-this-notice">Wijzigingen in deze verklaring</h2>
+    <h2 class="govuk-heading-m" id="changes-to-this-notice">Wijzigingen in deze verklaring</h2>
 
     <p class="govuk-body">We kunnen deze privacyverklaring op elk moment naar eigen goeddunken wijzigen of aanpassen. Wanneer we wijzigingen doorvoeren, passen we de datum van de laatste wijziging bovenaan deze pagina aan. Elke wijziging of aanpassing van deze privacyverklaring is vanaf die datum op jou en je gegevens van toepassing. We raden je aan deze privacyverklaring regelmatig te bekijken zodat je op de hoogte blijft van hoe we je gegevens beschermen.</p>
 
-    <h2 class="heading-medium" id="questions-and-complaints">Vragen en klachten</h2>
+    <h2 class="govuk-heading-m" id="questions-and-complaints">Vragen en klachten</h2>
 
     <ol class="govuk-list govuk-list--number">
       <li>
@@ -123,8 +121,5 @@
         </p>
       </li>
     </ol>
-
-  </div>
-</div>
 
 {% endblock %}

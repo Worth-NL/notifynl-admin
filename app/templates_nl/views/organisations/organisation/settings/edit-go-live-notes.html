@@ -1,7 +1,7 @@
 {% extends "org_template.html" %}
 {% from "components/form.html" import form_wrapper %}
 {% from "components/page-footer.html" import page_footer %}
-{% from "components/page-header.html" import page_header %}
+{% from "components/govuk-page-header.html" import govuk_page_header %}
 {% from "jinja_templates_overrides/components/back-link/macro.html" import govukBackLink %}
 
 {% block org_page_title %}
@@ -13,7 +13,7 @@
 {% endblock %}
 
 {% block maincolumn_content %}
-  {{ page_header("Notities bewerken bij verzoek om live te gaan") }}
+  {{ govuk_page_header("Notities bewerken bij verzoek om live te gaan") }}
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-five-sixths">
       <p class="govuk-body">

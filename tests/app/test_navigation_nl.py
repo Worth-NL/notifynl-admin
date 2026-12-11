@@ -3,6 +3,7 @@ from unittest.mock import Mock
 from flask import url_for
 from notifications_python_client.errors import HTTPError
 
+from tests.app.test_navigation import EXCLUDED_ENDPOINTS, all_endpoints
 from tests.conftest import SERVICE_ONE_ID, normalize_spaces
 
 
@@ -42,3 +43,12 @@ def test_navigation_and_custom_error_displayed_on_notification_page_404_nl(clien
         "main.guidance_data_retention_period"
     )
     mock_get_notification.assert_called_once()
+
+
+def test_excluded_endpoints_missing_from_the_app_are_only_the_ones_nl_leaves_out():
+    # [NOTIFYNL] NL has no live dashboard page and no SMS terms step, so upstream's routes for them don't exist.
+    assert EXCLUDED_ENDPOINTS - all_endpoints == {
+        "json_updates.service_dashboard_live_updates",
+        "main.enable_sms_channel",
+        "main.service_dashboard_live",
+    }

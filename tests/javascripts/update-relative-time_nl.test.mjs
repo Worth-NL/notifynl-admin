@@ -123,7 +123,9 @@ describe('UpdateRelativeTime (nl)', () => {
       { label: 'hours (at 45m boundary)', offset: 45 * 60000, expected: '1 uur geleden' },
       { label: 'hours (21h)', offset: 21 * 3600000, expected: '21 uur geleden' },
       { label: 'yesterday (at 22h boundary)', offset: 22 * 3600000, expected: 'gisteren' },
-      { label: 'days (26 days)', offset: 26 * 86400000, expected: '26 dagen geleden' },
+      { label: 'days (13 days)', offset: 13 * 86400000, expected: '13 dagen geleden' },
+      { label: 'weeks (14 days)', offset: 14 * 86400000, expected: '2 weken geleden' },
+      { label: 'weeks (26 days)', offset: 26 * 86400000, expected: '4 weken geleden' },
       { label: 'last month', offset: getCalendarOffset('month', 1), expected: 'vorige maand' },
       { label: 'last year', offset: getCalendarOffset('year', 1), expected: 'vorig jaar' },
     ];

@@ -1,7 +1,9 @@
 import pytest
+from freezegun import freeze_time
 from notifications_python_client.errors import HTTPError
 
-from tests.conftest import SERVICE_ONE_ID, normalize_spaces
+from app.models.user import User
+from tests.conftest import SERVICE_ONE_ID, create_service_one_admin, create_service_one_user, normalize_spaces
 
 
 def test_download_csv_of_users(
@@ -21,14 +23,14 @@ def test_download_csv_of_users(
 
     assert response.get_data(as_text=True) == (
         'E-mailadres,Naam,"Instellingen, team en gebruik beheren",Dashboard bekijken,Berichten versturen,'
-        "Sjablonen toevoegen en bewerken,API-integratie beheren,Aanmeldmethode\r\n"
-        "caseworker@example.gov.uk,Test User,Nee,Nee,Ja,Nee,Nee,SMS-code\r\n"
-        "test@user.gov.uk,Test User With Permissions,Nee,Ja,Nee,Nee,Nee,SMS-code\r\n"
-        "user_0@testnotify.gov.uk,(uitgenodigd),Ja,Ja,Ja,Nee,Ja,SMS-code\r\n"
-        "user_1@testnotify.gov.uk,(uitgenodigd),Ja,Ja,Ja,Nee,Ja,SMS-code\r\n"
-        "user_2@testnotify.gov.uk,(uitgenodigd),Ja,Ja,Ja,Nee,Ja,SMS-code\r\n"
-        "user_3@testnotify.gov.uk,(uitgenodigd),Ja,Ja,Ja,Nee,Ja,SMS-code\r\n"
-        "user_4@testnotify.gov.uk,(uitgenodigd),Ja,Ja,Ja,Nee,Ja,SMS-code\r\n"
+        "Sjablonen toevoegen en bewerken,API-integratie beheren,Aanmeldmethode,Servicenaam,Organisatienaam\r\n"
+        "caseworker@example.gov.uk,Test User,Nee,Nee,Ja,Nee,Nee,SMS-code,service one,\r\n"
+        "test@user.gov.uk,Test User With Permissions,Nee,Ja,Nee,Nee,Nee,SMS-code,service one,\r\n"
+        "user_0@testnotify.gov.uk,(uitgenodigd),Ja,Ja,Ja,Nee,Ja,SMS-code,service one,\r\n"
+        "user_1@testnotify.gov.uk,(uitgenodigd),Ja,Ja,Ja,Nee,Ja,SMS-code,service one,\r\n"
+        "user_2@testnotify.gov.uk,(uitgenodigd),Ja,Ja,Ja,Nee,Ja,SMS-code,service one,\r\n"
+        "user_3@testnotify.gov.uk,(uitgenodigd),Ja,Ja,Ja,Nee,Ja,SMS-code,service one,\r\n"
+        "user_4@testnotify.gov.uk,(uitgenodigd),Ja,Ja,Ja,Nee,Ja,SMS-code,service one,\r\n"
     )
 
     client_request.login(active_user_view_permissions)
@@ -171,3 +173,83 @@ def test_remove_user_from_service_when_user_api_gives_error_x(
     assert error_message.startswith("U kunt dit teamlid niet verwijderen")
     assert expected_error_msg in error_message
     assert not mock_event_handler.called
+
+
+def test_download_csv_of_users_includes_organisation_name(
+    client_request,
+    mock_get_invites_for_service,
+    mock_get_users_by_service,
+    mock_get_service_organisation,
+):
+    response = client_request.get_response("main.manage_users_download", service_id=SERVICE_ONE_ID)
+
+    assert response.get_data(as_text=True).splitlines()[1] == (
+        "notify@digital.cabinet-office.gov.uk,Test User,Ja,Ja,Ja,Ja,Ja,SMS-code,service one,Test organisation"
+    )
+
+
+@freeze_time("2026-11-05 12:12:12")
+def test_manage_users_shows_last_logged_in_date_when_service_does_not_have_email_auth_enabled(
+    client_request,
+    service_one,
+    mock_get_invites_for_service,
+    mock_get_template_folders,
+    mock_get_organisations,
+    mocker,
+):
+    user_one = create_service_one_admin(email_address="1@gov.uk", logged_in_at="2022-08-18 10:31:58.065679")
+    user_two = create_service_one_user(email_address="2@gov.uk", logged_in_at="2026-01-18 10:31:58.065679")
+    mocker.patch("app.models.user.Users._get_items", return_value=[user_one, user_two])
+
+    page = client_request.get("main.manage_users", service_id=service_one["id"])
+    sign_in_hint_text = page.select(".tick-cross__hint")
+
+    assert normalize_spaces(sign_in_hint_text[0]) == "Laatst ingelogd 4 jaar geleden"
+    assert normalize_spaces(sign_in_hint_text[1]) == "Laatst ingelogd 10 maanden geleden"
+
+
+@freeze_time("2026-11-05 12:12:12")
+def test_manage_users_shows_last_logged_in_date_when_service_has_email_auth_enabled(
+    client_request,
+    service_one,
+    mock_get_invites_for_service,
+    mock_get_template_folders,
+    mock_get_organisations,
+    mocker,
+):
+    service_one["permissions"].append("email_auth")
+
+    user_one = create_service_one_admin(email_address="1@gov.uk", logged_in_at="2022-08-18 10:31:58.065679")
+    user_two = create_service_one_user(email_address="2@gov.uk", logged_in_at="2026-01-18 10:31:58.065679")
+    mocker.patch("app.models.user.Users._get_items", return_value=[user_one, user_two])
+
+    page = client_request.get("main.manage_users", service_id=service_one["id"])
+    sign_in_hint_text = page.select(".tick-cross__hint")
+
+    # There's a newline character before the closing ")" which the tests need to account for, but when viewed on the
+    # page this doesn't show, so visually appears as "ago)"
+    assert normalize_spaces(sign_in_hint_text[0]) == "Logt in met een sms-code (laatst ingelogd 4 jaar geleden )"
+    assert normalize_spaces(sign_in_hint_text[1]) == "Logt in met een sms-code (laatst ingelogd 10 maanden geleden )"
+
+
+@freeze_time("2025-07-01 10:59:00.061258")
+@pytest.mark.parametrize(
+    "last_logged_in_at, signed_in_decription",
+    [(None, "Deze persoon heeft nog nooit ingelogd"), ("2025-07-01 10:59:00", "Laatst ingelogd Zojuist")],
+)
+def test_edit_user_permissions_page_shows_last_signed_in_date(
+    client_request,
+    service_one,
+    mock_get_invites_for_service,
+    mock_get_template_folders,
+    mock_get_users_by_service,
+    last_logged_in_at,
+    signed_in_decription,
+    mocker,
+):
+    user_one = create_service_one_admin(email_address="1@gov.uk", logged_in_at=last_logged_in_at)
+    mocker.patch("app.models.service.Service.get_team_member", return_value=User(user_one))
+
+    page = client_request.get("main.edit_user_permissions", service_id=service_one["id"], user_id=user_one["id"])
+
+    assert signed_in_decription in normalize_spaces(page.text)

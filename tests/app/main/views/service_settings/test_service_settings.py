@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import UTC, datetime
 from functools import partial
 from unittest.mock import Mock, PropertyMock, call
 from urllib.parse import parse_qs, urlparse
@@ -62,6 +62,7 @@ FAKE_TEMPLATE_ID = uuid4()
                 "Send files by email contact_us@gov.uk Manage sending files by email",
                 "Email limit 1,000 per day 1,234 sent today Change daily email limit",
                 "Send text messages On Change your settings for sending text messages",
+                "Terms of the free text message allowance Not read View the terms of the free text message allowance",
                 "Text message sender IDs GOVUK Manage text message sender IDs",
                 "Start text messages with service name On Change your settings for starting text messages with service name",  # noqa
                 "Receive text messages Off Change your settings for receiving text messages",
@@ -81,6 +82,8 @@ FAKE_TEMPLATE_ID = uuid4()
                 "Email ‘from’ name Test Service test.service@notifications.service.gov.uk Change email ‘from’ name",
                 "Reply-to email addresses Not set Manage reply-to email addresses",
                 "Send text messages Off Change your settings for sending text messages",
+                "Terms of the free text message allowance Not read View the terms of the free text message allowance",
+                "Text message sender IDs GOVUK Manage text message sender IDs",
                 "Send letters On Change your settings for sending letters",
                 "Send international letters Off Change your settings for sending international letters",
                 "Sender addresses Not set Manage sender addresses",
@@ -102,6 +105,7 @@ FAKE_TEMPLATE_ID = uuid4()
                 "Send files by email contact_us@gov.uk",
                 "Email limit 1,000 per day 1,234 sent today",
                 "Send text messages On",
+                "Terms of the free text message allowance Not read View the terms of the free text message allowance",
                 "Text message sender IDs GOVUK Manage text message sender IDs",  # user will see manage button
                 "Start text messages with service name On",
                 "Receive text messages Off",
@@ -128,6 +132,7 @@ FAKE_TEMPLATE_ID = uuid4()
                 "Send files by email contact_us@gov.uk Manage sending files by email",
                 "Email limit 1,000 per day 1,234 sent today Change daily email limit",
                 "Send text messages On Change your settings for sending text messages",
+                "Terms of the free text message allowance Not read View the terms of the free text message allowance",
                 "Text message sender IDs GOVUK Manage text message sender IDs",
                 "Start text messages with service name On Change your settings for starting text messages with service name",  # noqa
                 "Receive text messages Off Change your settings for receiving text messages",
@@ -164,6 +169,8 @@ FAKE_TEMPLATE_ID = uuid4()
                 "Email ‘from’ name Test Service test.service@notifications.service.gov.uk Change email ‘from’ name",
                 "Reply-to email addresses Not set Manage reply-to email addresses",
                 "Send text messages Off Change your settings for sending text messages",
+                "Terms of the free text message allowance Not read View the terms of the free text message allowance",
+                "Text message sender IDs GOVUK Manage text message sender IDs",
                 "Send letters On Change your settings for sending letters",
                 "Send international letters Off Change your settings for sending international letters",
                 "Sender addresses Not set Manage sender addresses",
@@ -392,6 +399,7 @@ def test_send_files_by_email_row_on_settings_page(
                 "Send files by email Not set up Manage sending files by email",
                 "Email limit 1,000 per day 0 sent today Change daily email limit",
                 "Send text messages On Change your settings for sending text messages",
+                "Terms of the free text message allowance Not read View the terms of the free text message allowance",
                 "Text message sender IDs GOVUK Manage text message sender IDs",
                 "Start text messages with service name On Change your settings for starting text messages with service name",  # noqa
                 "Receive text messages On Change your settings for receiving text messages",
@@ -414,6 +422,7 @@ def test_send_files_by_email_row_on_settings_page(
                 "Send files by email Not set up Manage sending files by email",
                 "Email limit 1,000 per day 0 sent today Change daily email limit",
                 "Send text messages On Change your settings for sending text messages",
+                "Terms of the free text message allowance Not read View the terms of the free text message allowance",
                 "Text message sender IDs GOVUK Manage text message sender IDs",
                 "Start text messages with service name On Change your settings for starting text messages with service name",  # noqa
                 "Receive text messages Off Change your settings for receiving text messages",
@@ -432,6 +441,8 @@ def test_send_files_by_email_row_on_settings_page(
                 "Email ‘from’ name service one service.one@notifications.service.gov.uk Change email ‘from’ name",
                 "Reply-to email addresses test@example.com Manage reply-to email addresses",
                 "Send text messages Off Change your settings for sending text messages",
+                "Terms of the free text message allowance Not read View the terms of the free text message allowance",
+                "Text message sender IDs GOVUK Manage text message sender IDs",
                 "Send letters On Change your settings for sending letters",
                 "Send international letters Off Change your settings for sending international letters",
                 "Sender addresses 1 Example Street Manage sender addresses",
@@ -457,7 +468,7 @@ def test_should_show_overview_for_service_with_more_things_set(
     client_request.login(active_user_with_permissions)
     service_one["permissions"] = permissions
     service_one["restricted"] = False
-    service_one["email_branding"] = uuid4()
+    service_one["email_branding"] = str(uuid4())
     page = client_request.get("main.service_settings", service_id=service_one["id"])
     assert [
         " ".join(row.text.split()) for row in page.select(".notify-summary-list .govuk-summary-list__row")[0:]
@@ -680,27 +691,31 @@ def test_switch_archived_service_to_live(
 
 
 @pytest.mark.parametrize(
-    "email_volume, template_types, expect_emails_to_be_turned_off",
+    "email_volume, sms_volume, template_types, final_permissions",
     (
-        (20000, ["email", "email", "sms", "letter"], False),
-        (None, ["email", "email", "sms", "letter"], False),
-        (None, ["sms", "sms", "sms"], True),
-        (0, ["email", "email", "sms", "letter"], False),
-        (0, ["letter"], True),
+        (None, 100, ["sms", "sms", "sms"], {"sms", "letter"}),
+        (0, 100, ["letter"], {"sms", "letter"}),
+        (100, None, ["email", "email", "email"], {"email", "letter"}),
+        (None, None, ["letter", "letter"], {"letter"}),
+        (0, 0, ["letter"], {"letter"}),
+        (100, 0, ["letter"], {"email", "letter"}),
     ),
 )
-def test_switch_service_to_live_turns_email_off_if_no_expected_volumes_and_no_email_templates(
+def test_switch_service_to_live_turns_permission_off_if_no_expected_volumes_and_no_relevant_templates(
     client_request,
     service_one,
     platform_admin_user,
     mock_get_service_organisation,
-    mocker,
     email_volume,
+    sms_volume,
     template_types,
-    expect_emails_to_be_turned_off,
+    final_permissions,
+    mocker,
 ):
     service_one["permissions"] = ["sms", "email", "letter"]
     service_one["volume_email"] = email_volume
+    service_one["volume_sms"] = sms_volume
+
     templates = [_template(template_type, f"Template {index}") for index, template_type in enumerate(template_types)]
     mocker.patch("app.service_api_client.get_service_templates", return_value={"data": templates})
     mocker.patch("app.service_api_client.update_service")
@@ -725,10 +740,65 @@ def test_switch_service_to_live_turns_email_off_if_no_expected_volumes_and_no_em
     assert app.service_api_client.update_service.call_count == 1
     assert update_service_kwargs["restricted"] is False
 
-    if expect_emails_to_be_turned_off:
-        assert "permissions" in update_service_kwargs and set(update_service_kwargs["permissions"]) == {"sms", "letter"}
-    else:
-        assert "permissions" not in update_service_kwargs
+    assert "permissions" in update_service_kwargs and set(update_service_kwargs["permissions"]) == final_permissions
+
+
+@pytest.mark.parametrize(
+    "email_volume, sms_volume, template_types",
+    (
+        (20000, 100, ["email", "sms", "letter"]),
+        (20000, 100, ["email", "letter"]),
+        (20000, 100, ["sms", "letter"]),
+        (0, 100, ["email", "sms", "letter"]),
+        (0, 100, ["email", "letter"]),
+        (None, 100, ["email", "sms", "letter"]),
+        (None, 100, ["email", "letter"]),
+        (10000, 0, ["email", "sms", "letter"]),
+        (10000, 0, ["sms", "letter"]),
+        (20000, None, ["email", "sms", "letter"]),
+        (20000, None, ["sms", "letter"]),
+        (0, 0, ["email", "sms", "letter"]),
+        (None, None, ["email", "sms", "letter"]),
+    ),
+)
+def test_switch_service_to_live_turns_does_not_turn_permission_off_if_expected_volumes_and_relevant_templates(
+    client_request,
+    service_one,
+    platform_admin_user,
+    mock_get_service_organisation,
+    email_volume,
+    sms_volume,
+    template_types,
+    mocker,
+):
+    service_one["permissions"] = ["sms", "email", "letter"]
+    service_one["volume_email"] = email_volume
+    service_one["volume_sms"] = sms_volume
+
+    templates = [_template(template_type, f"Template {index}") for index, template_type in enumerate(template_types)]
+    mocker.patch("app.service_api_client.get_service_templates", return_value={"data": templates})
+    mocker.patch("app.service_api_client.update_service")
+    mocker.patch(
+        "app.organisations_client.get_organisation",
+        return_value=organisation_json(agreement_signed=True),
+    )
+    client_request.login(platform_admin_user)
+    client_request.post(
+        "main.service_switch_live",
+        service_id=SERVICE_ONE_ID,
+        _data={"enabled": "True"},
+        _expected_status=302,
+        _expected_redirect=url_for(
+            "main.service_settings",
+            service_id=SERVICE_ONE_ID,
+        ),
+    )
+
+    update_service_kwargs = app.service_api_client.update_service.call_args.kwargs
+
+    assert app.service_api_client.update_service.call_count == 1
+    assert update_service_kwargs["restricted"] is False
+    assert "permissions" not in update_service_kwargs
 
 
 def test_show_live_service(
@@ -890,7 +960,6 @@ def test_should_redirect_after_service_name_change(
     mock_update_service.assert_called_once_with(
         SERVICE_ONE_ID,
         name="New Name",
-        confirmed_unique=False,
         confirmed_service_name=False,
     )
 
@@ -1464,10 +1533,11 @@ def test_should_not_default_to_zero_if_some_fields_dont_validate(
         "has_email_reply_to_address,"
         "shouldnt_use_govuk_as_sms_sender,"
         "sms_sender_is_govuk,"
+        "confirmed_unique,"
         "volume_email,"
         "volume_sms,"
         "volume_letter,"
-        "confirmed_unique,"
+        "confirmed_service_name,"
         "expected_readyness,"
         "agreement_signed,"
         "confirmed_email_sender_name,"
@@ -1481,6 +1551,7 @@ def test_should_not_default_to_zero_if_some_fields_dont_validate(
             True,
             True,
             True,
+            False,
             1,
             0,
             0,
@@ -1495,6 +1566,7 @@ def test_should_not_default_to_zero_if_some_fields_dont_validate(
             True,
             False,
             False,
+            True,
             True,
             True,
             1,
@@ -1513,6 +1585,7 @@ def test_should_not_default_to_zero_if_some_fields_dont_validate(
             True,
             True,
             False,
+            True,
             0,
             1,
             0,
@@ -1529,6 +1602,7 @@ def test_should_not_default_to_zero_if_some_fields_dont_validate(
             True,
             True,
             True,
+            True,
             0,
             1,
             0,
@@ -1536,6 +1610,23 @@ def test_should_not_default_to_zero_if_some_fields_dont_validate(
             False,
             True,
             False,
+        ),
+        (  # Needs to agree to terms of free allowance
+            True,
+            True,
+            False,
+            True,
+            True,
+            True,
+            False,
+            False,
+            0,
+            1,
+            0,
+            True,
+            False,
+            True,
+            True,
         ),
         (  # Needs team members
             False,
@@ -1545,6 +1636,7 @@ def test_should_not_default_to_zero_if_some_fields_dont_validate(
             True,
             True,
             False,
+            True,
             1,
             0,
             0,
@@ -1561,6 +1653,7 @@ def test_should_not_default_to_zero_if_some_fields_dont_validate(
             True,
             True,
             False,
+            True,
             0,
             1,
             0,
@@ -1569,23 +1662,8 @@ def test_should_not_default_to_zero_if_some_fields_dont_validate(
             True,
             True,
         ),
-        (  # Just confirm unique service
+        (  # Needs service name to be confirmed
             True,
-            True,
-            True,
-            True,
-            True,
-            True,
-            True,
-            1,
-            0,
-            0,
-            False,
-            False,
-            True,
-            True,
-        ),
-        (  # Just confirm unique service
             True,
             True,
             True,
@@ -1609,6 +1687,7 @@ def test_should_not_default_to_zero_if_some_fields_dont_validate(
             True,
             True,
             True,
+            True,
             1,
             0,
             0,
@@ -1625,6 +1704,7 @@ def test_should_not_default_to_zero_if_some_fields_dont_validate(
             False,
             False,
             True,
+            False,
             None,
             None,
             None,
@@ -1646,10 +1726,11 @@ def test_ready_to_go_live(
     has_email_reply_to_address,
     shouldnt_use_govuk_as_sms_sender,
     sms_sender_is_govuk,
+    confirmed_unique,
     volume_email,
     volume_sms,
     volume_letter,
-    confirmed_unique,
+    confirmed_service_name,
     expected_readyness,
     agreement_signed,
     confirmed_email_sender_name,
@@ -1684,8 +1765,9 @@ def test_ready_to_go_live(
     service = app.models.service.Service(
         {
             "id": SERVICE_ONE_ID,
-            "confirmed_unique": confirmed_unique,
+            "confirmed_service_name": confirmed_service_name,
             "confirmed_email_sender_name": confirmed_email_sender_name,
+            "confirmed_unique": confirmed_unique,
         }
     )
 
@@ -1889,9 +1971,9 @@ def test_api_ids_dont_show_on_option_pages_with_a_single_sender(
             "app.service_api_client.get_reply_to_email_addresses",
             create_multiple_email_reply_to_addresses(),
             [
-                "test@example.com (default) Change test@example.com ID: 1234",
-                "test2@example.com Change test2@example.com ID: 5678",
-                "test3@example.com Change test3@example.com ID: 9457",
+                "test@example.com (default) Change test@example.com ID: 00000000-0000-4000-8000-0000000004d2",
+                "test2@example.com Change test2@example.com ID: 00000000-0000-4000-8000-00000000162e",
+                "test3@example.com Change test3@example.com ID: 00000000-0000-4000-8000-0000000024f1",
             ],
         ),
         (
@@ -1900,9 +1982,9 @@ def test_api_ids_dont_show_on_option_pages_with_a_single_sender(
             create_multiple_letter_contact_blocks(),
             [
                 "Blank Make default",
-                "1 Example Street (default) Change 1 Example Street ID: 1234",
-                "2 Example Street Change 2 Example Street ID: 5678",
-                "foo<bar>baz Change foo <bar> baz ID: 9457",
+                "1 Example Street (default) Change 1 Example Street ID: 00000000-0000-4000-8000-0000000004d2",
+                "2 Example Street Change 2 Example Street ID: 00000000-0000-4000-8000-00000000162e",
+                "foo<bar>baz Change foo <bar> baz ID: 00000000-0000-4000-8000-0000000024f1",
             ],
         ),
         (
@@ -1910,9 +1992,9 @@ def test_api_ids_dont_show_on_option_pages_with_a_single_sender(
             "app.service_api_client.get_sms_senders",
             create_multiple_sms_senders(),
             [
-                "Example (default and receives replies) Change Example ID: 1234",
-                "Example 2 Change Example 2 ID: 5678",
-                "Example 3 Change Example 3 ID: 9457",
+                "Example (default and receives replies) Change Example ID: 00000000-0000-4000-8000-0000000004d2",
+                "Example 2 Change Example 2 ID: 00000000-0000-4000-8000-00000000162e",
+                "Example 3 Change Example 3 ID: 00000000-0000-4000-8000-0000000024f1",
             ],
         ),
     ],
@@ -1957,7 +2039,7 @@ def test_remove_default_from_default_letter_contact_block(
 
     mock_update_letter_contact.assert_called_once_with(
         SERVICE_ONE_ID,
-        letter_contact_id="1234",
+        letter_contact_id=str(UUID(version=4, int=1234)),
         contact_block="1 Example Street",
         is_default=False,
     )
@@ -2328,7 +2410,7 @@ def test_add_letter_contact_when_coming_from_template(
     mock_update_service_template_sender.assert_called_once_with(
         SERVICE_ONE_ID,
         fake_uuid,
-        "1234",
+        str(UUID(version=4, int=1234)),
     )
 
 
@@ -3197,23 +3279,23 @@ def test_service_preview_letter_branding_saves(
             None,
             [
                 "__NONE__",
-                "1",
-                "2",
-                "3",
-                "4",
-                "5",
+                str(UUID(version=4, int=1)),
+                str(UUID(version=4, int=2)),
+                str(UUID(version=4, int=3)),
+                str(UUID(version=4, int=4)),
+                str(UUID(version=4, int=5)),
             ],
             ["GOV.UK", "org 1", "org 2", "org 3", "org 4", "org 5"],
         ),
         (
-            "5",
+            str(UUID(version=4, int=5)),
             [
-                "5",
+                str(UUID(version=4, int=5)),
                 "__NONE__",
-                "1",
-                "2",
-                "3",
-                "4",
+                str(UUID(version=4, int=1)),
+                str(UUID(version=4, int=2)),
+                str(UUID(version=4, int=3)),
+                str(UUID(version=4, int=4)),
             ],
             [
                 "org 5",
@@ -3288,10 +3370,13 @@ def test_should_send_branding_and_organisations_to_preview(
     client_request.post(
         "main.service_set_branding",
         branding_type="email",
-        _data={"branding_type": "org", "branding_style": "1"},
+        _data={"branding_type": "org", "branding_style": str(UUID(version=4, int=1))},
         _expected_status=302,
         _expected_location=url_for(
-            "main.service_preview_branding", branding_type="email", branding_style="1", **extra_args
+            "main.service_preview_branding",
+            branding_type="email",
+            branding_style=str(UUID(version=4, int=1)),
+            **extra_args,
         ),
         **extra_args,
     )
@@ -3343,14 +3428,14 @@ def test_should_preview_email_branding(
             "174",
         ),
         (
-            "email-branding-1-id",  # Already in the pool
+            str(UUID(version=4, int=1)),  # Already in the pool
             True,
             partial(
                 url_for,
                 "main.service_settings",
                 service_id=SERVICE_ONE_ID,
             ),
-            "email-branding-1-id",
+            str(UUID(version=4, int=1)),
         ),
         (
             "__NONE__",  # update to no branding, showing as GOV.UK branding
@@ -4000,10 +4085,10 @@ def test_unknown_channel_404s(
             "sms",
             "You have a free allowance of 250,000 text messages each financial year.",
             "Send text messages",
-            [],
-            "False",
+            ["sms", "email", "letter"],
             "True",
-            ["sms"],
+            "False",
+            ["email", "letter"],
         ),
         pytest.param(
             "email",
@@ -4026,7 +4111,7 @@ def test_unknown_channel_404s(
         ),
     ],
 )
-def test_switch_service_channels_on_and_off(
+def test_switch_service_channels_on_and_off_when_form_is_shown(
     client_request,
     service_one,
     mocker,
@@ -4220,6 +4305,178 @@ def test_switch_email_on_from_tasklist_form(
         assert not mock_update_service.called
 
     assert normalize_spaces(page.select_one("h1").text) == expected_page_title
+
+
+@pytest.mark.parametrize("terms_read", [True, False])
+@pytest.mark.parametrize(
+    "org_type,sms_sender,sms_sender_task_shown,sms_sender_task_status",
+    [
+        ("local", "GOVUK", True, "Incomplete"),
+        ("local", "my sender", True, "Completed"),
+        ("central", "GOVUK", False, None),
+        ("central", "my sender", False, None),
+    ],
+)
+def test_set_sms_page_markup(
+    client_request,
+    mock_get_sms_rate,
+    mock_get_free_sms_fragment_limit,
+    mock_get_letter_rates,
+    service_one,
+    terms_read,
+    org_type,
+    sms_sender,
+    sms_sender_task_shown,
+    sms_sender_task_status,
+    mocker,
+):
+    service_one["permissions"] = ["email"]
+    service_one["confirmed_unique"] = terms_read
+    service_one["organisation_type"] = org_type
+
+    mocker.patch(
+        "app.service_api_client.get_sms_senders",
+        return_value=[
+            {
+                "id": "1234",
+                "service_id": SERVICE_ONE_ID,
+                "sms_sender": sms_sender,
+                "is_default": True,
+                "created_at": datetime.now(UTC),
+                "inbound_number_id": None,
+                "updated_at": None,
+            }
+        ],
+    )
+
+    page = client_request.get(
+        "main.service_set_channel",
+        service_id=SERVICE_ONE_ID,
+        channel="sms",
+    )
+
+    assert (
+        normalize_spaces(
+            find_element_by_tag_and_partial_text(page, tag=".govuk-task-list__item", string="Read the terms").text
+        )
+        == f"Read the terms of the free text message allowance {'Completed' if terms_read else 'Incomplete'}"
+    )
+
+    if sms_sender_task_shown:
+        assert (
+            normalize_spaces(
+                find_element_by_tag_and_partial_text(
+                    page, tag=".govuk-task-list__item", string="Change your Text message sender ID"
+                ).text
+            )
+            == f"Change your Text message sender ID {sms_sender_task_status}"
+        )
+    else:
+        assert "Change your Text message sender ID" not in normalize_spaces(page.text)
+
+    assert normalize_spaces(page.select("form button")[0].text) == "Start sending text messages"
+    assert page.select_one("form")["action"] == url_for("main.enable_sms_channel", service_id=SERVICE_ONE_ID)
+
+
+@pytest.mark.parametrize(
+    "org_type,sms_sender",
+    [
+        ("local", "my sender"),
+        ("central", "GOVUK"),
+    ],
+)
+def test_switch_sms_on_from_tasklist_form_when_tasks_are_complete(
+    client_request,
+    mock_get_sms_rate,
+    mock_get_free_sms_fragment_limit,
+    mock_get_letter_rates,
+    mock_get_service_settings_page_common,
+    mock_get_service_data_retention,
+    single_reply_to_email_address,
+    mock_update_service,
+    service_one,
+    org_type,
+    sms_sender,
+    mocker,
+):
+    service_one["permissions"] = ["email"]
+    service_one["confirmed_unique"] = True
+    service_one["organisation_type"] = org_type
+
+    mocker.patch(
+        "app.service_api_client.get_sms_senders",
+        return_value=[
+            {
+                "id": "1234",
+                "service_id": SERVICE_ONE_ID,
+                "sms_sender": sms_sender,
+                "is_default": True,
+                "created_at": datetime.now(UTC),
+                "inbound_number_id": None,
+                "updated_at": None,
+            }
+        ],
+    )
+
+    page = client_request.post(
+        "main.enable_sms_channel", service_id=SERVICE_ONE_ID, channel="sms", _follow_redirects=True
+    )
+
+    assert normalize_spaces(page.select_one("h1").text) == "Settings"
+    assert mock_update_service.call_count == 1
+    assert set(mock_update_service.call_args_list[0].kwargs["permissions"]) == {"sms", "email"}
+
+
+@pytest.mark.parametrize(
+    "terms_read,org_type,sms_sender",
+    [
+        (False, "local", "my sender"),
+        (False, "local", "GOVUK"),
+        (False, "central", "my sender"),
+        (True, "local", "GOVUK"),
+    ],
+)
+def test_switch_sms_on_from_tasklist_form_when_tasks_are_not_complete(
+    client_request,
+    mock_get_free_sms_fragment_limit,
+    mock_get_sms_rate,
+    mock_get_letter_rates,
+    mock_update_service,
+    service_one,
+    terms_read,
+    org_type,
+    sms_sender,
+    mocker,
+):
+    service_one["permissions"] = ["email"]
+    service_one["confirmed_unique"] = terms_read
+    service_one["organisation_type"] = org_type
+
+    mocker.patch(
+        "app.service_api_client.get_sms_senders",
+        return_value=[
+            {
+                "id": "1234",
+                "service_id": SERVICE_ONE_ID,
+                "sms_sender": sms_sender,
+                "is_default": True,
+                "created_at": datetime.now(UTC),
+                "inbound_number_id": None,
+                "updated_at": None,
+            }
+        ],
+    )
+
+    page = client_request.post(
+        "main.enable_sms_channel", service_id=SERVICE_ONE_ID, channel="sms", _follow_redirects=True
+    )
+
+    assert normalize_spaces(page.select_one(".banner-dangerous h2").text) == ("There is a problem")
+    assert normalize_spaces(page.select_one(".banner-dangerous p").text) == (
+        "Some of the tasks on this page are incomplete"
+    )
+    assert normalize_spaces(page.select_one("h1").text) == "Send text messages"
+    assert not mock_update_service.called
 
 
 @pytest.mark.parametrize(
@@ -5031,10 +5288,16 @@ class TestSetAuthTypeForUsers:
             "app.models.user.Users._get_items",
             return_value=[
                 create_service_one_user(
-                    id="a", name="Alpha", email_address="notify+1@notify.test", auth_type="sms_auth"
+                    id=str(UUID(version=4, int=1)),
+                    name="Alpha",
+                    email_address="notify+1@notify.test",
+                    auth_type="sms_auth",
                 ),
                 create_service_one_user(
-                    id="b", name="Zulu", email_address="notify+2@notify.test", auth_type="email_auth"
+                    id=str(UUID(version=4, int=2)),
+                    name="Zulu",
+                    email_address="notify+2@notify.test",
+                    auth_type="email_auth",
                 ),
             ],
         )
@@ -5070,10 +5333,16 @@ class TestSetAuthTypeForUsers:
             "app.models.user.Users._get_items",
             return_value=[
                 create_service_one_user(
-                    id="a", name="Alpha", email_address="notify+1@notify.test", auth_type="sms_auth"
+                    id=str(UUID(version=4, int=1)),
+                    name="Alpha",
+                    email_address="notify+1@notify.test",
+                    auth_type="sms_auth",
                 ),
                 create_service_one_user(
-                    id="b", name="Zulu", email_address="notify+2@notify.test", auth_type="email_auth"
+                    id=str(UUID(version=4, int=2)),
+                    name="Zulu",
+                    email_address="notify+2@notify.test",
+                    auth_type="email_auth",
                 ),
             ],
         )
@@ -5082,10 +5351,17 @@ class TestSetAuthTypeForUsers:
         client_request.post(
             "main.service_set_auth_type_for_users",
             service_id=SERVICE_ONE_ID,
-            _data={"users": ["a", "b"]},
+            _data={
+                "users": [
+                    UUID(version=4, int=1),
+                    UUID(version=4, int=2),
+                ]
+            },
         )
 
-        assert mock_update_user_attribute.call_args_list == [mocker.call("a", auth_type="email_auth")]
+        assert mock_update_user_attribute.call_args_list == [
+            mocker.call(str(UUID(version=4, int=1)), auth_type="email_auth")
+        ]
 
     def test_sets_sms_auth_for_deselected_users(
         self,
@@ -5100,10 +5376,16 @@ class TestSetAuthTypeForUsers:
             "app.models.user.Users._get_items",
             return_value=[
                 create_service_one_user(
-                    id="a", name="Alpha", email_address="notify+1@notify.test", auth_type="sms_auth"
+                    id=str(UUID(version=4, int=1)),
+                    name="Alpha",
+                    email_address="notify+1@notify.test",
+                    auth_type="sms_auth",
                 ),
                 create_service_one_user(
-                    id="b", name="Zulu", email_address="notify+2@notify.test", auth_type="email_auth"
+                    id=str(UUID(version=4, int=2)),
+                    name="Zulu",
+                    email_address="notify+2@notify.test",
+                    auth_type="email_auth",
                 ),
             ],
         )
@@ -5117,7 +5399,9 @@ class TestSetAuthTypeForUsers:
             _data={"csrf": "token"},
         )
 
-        assert mock_update_user_attribute.call_args_list == [mocker.call("b", auth_type="sms_auth")]
+        assert mock_update_user_attribute.call_args_list == [
+            mocker.call(str(UUID(version=4, int=2)), auth_type="sms_auth")
+        ]
 
     def test_updates_invited_users(
         self,
@@ -5151,9 +5435,9 @@ class TestSetAuthTypeForUsers:
     @pytest.mark.parametrize(
         "form_data, should_fail",
         (
-            ({"users": ["a"]}, False),  # Change user a to email_auth
-            ({"users": []}, False),  # Change both user a and user b to sms_auth
-            ({"users": ["c"]}, True),  # Change user c to email_auth
+            ({"users": [str(UUID(version=4, int=1))]}, False),  # Change user 1 to email_auth
+            ({"users": []}, False),  # Change both user 1 and user 2 to sms_auth
+            ({"users": [str(UUID(version=4, int=3))]}, True),  # Change user 3 to email_auth
         ),
     )
     def test_user_with_webauthn_auth_not_listed_or_editable(
@@ -5171,13 +5455,22 @@ class TestSetAuthTypeForUsers:
             "app.models.user.Users._get_items",
             return_value=[
                 create_service_one_user(
-                    id="a", name="Alpha", email_address="notify+1@notify.test", auth_type="sms_auth"
+                    id=str(UUID(version=4, int=1)),
+                    name="Alpha",
+                    email_address="notify+1@notify.test",
+                    auth_type="sms_auth",
                 ),
                 create_service_one_user(
-                    id="b", name="Beta", email_address="notify+2@notify.test", auth_type="email_auth"
+                    id=str(UUID(version=4, int=2)),
+                    name="Beta",
+                    email_address="notify+2@notify.test",
+                    auth_type="email_auth",
                 ),
                 create_service_one_user(
-                    id="c", name="Charlie", email_address="notify+3@notify.test", auth_type="webauthn_auth"
+                    id=str(UUID(version=4, int=3)),
+                    name="Charlie",
+                    email_address="notify+3@notify.test",
+                    auth_type="webauthn_auth",
                 ),
             ],
         )
@@ -5195,6 +5488,40 @@ class TestSetAuthTypeForUsers:
             assert mock_update_user_attribute.call_args_list == []
         else:
             assert mock_update_user_attribute.call_args_list != []
+
+
+@pytest.mark.parametrize(
+    "terms_read, row_description",
+    [
+        (True, "Read"),
+        (False, "Not read"),
+    ],
+)
+def test_service_settings_page_when_terms_of_free_allowance_have_been_agreed(
+    client_request,
+    single_reply_to_email_address,
+    single_sms_sender,
+    mock_get_service_data_retention,
+    service_one,
+    terms_read,
+    row_description,
+):
+    service_one["confirmed_unique"] = terms_read
+
+    page = client_request.get(
+        "main.service_settings",
+        service_id=SERVICE_ONE_ID,
+    )
+
+    free_allowance_row = normalize_spaces(
+        find_element_by_tag_and_partial_text(
+            page, tag=".govuk-summary-list__row", string="Terms of the free text message allowance"
+        ).text
+    )
+
+    assert free_allowance_row == (
+        f"Terms of the free text message allowance {row_description} View the terms of the free text message allowance"
+    )
 
 
 def test_service_settings_page_loads_when_inbound_number_is_not_set(
@@ -6206,7 +6533,7 @@ def test_should_set_default_org_email_branding_fails_if_branding_choice_is_not_o
     service = service_json(organisation_id=organisation["id"], organisation_type="local")
     mocker.patch(
         "app.organisations_client.get_organisation_services",
-        return_value=[service, service_json(id_="5678", restricted=True)],
+        return_value=[service, service_json(id_=str(UUID(version=4, int=5678)), restricted=True)],
     )
 
     mocker.patch("app.organisations_client.get_organisation", return_value=organisation)
@@ -6216,11 +6543,11 @@ def test_should_set_default_org_email_branding_fails_if_branding_choice_is_not_o
 
 
 def test_should_set_default_org_email_branding_fails_if_org_already_has_a_default_branding(client_request, mocker):
-    organisation = organisation_json(email_branding_id="12345", organisation_type="local")
+    organisation = organisation_json(email_branding_id=str(UUID(version=4, int=12345)), organisation_type="local")
     service = service_json(organisation_id=organisation["id"], organisation_type="local")
     mocker.patch(
         "app.organisations_client.get_organisation_services",
-        return_value=[service, service_json(id_="5678", restricted=True)],
+        return_value=[service, service_json(id_=str(UUID(version=4, int=5678)), restricted=True)],
     )
 
     mocker.patch("app.organisations_client.get_organisation", return_value=organisation)
@@ -6234,7 +6561,7 @@ def test_should_set_default_org_email_branding_fails_if_org_is_central(client_re
     service = service_json(organisation_id=organisation["id"], organisation_type="central")
     mocker.patch(
         "app.organisations_client.get_organisation_services",
-        return_value=[service, service_json(id_="5678", restricted=True)],
+        return_value=[service, service_json(id_=str(UUID(version=4, int=5678)), restricted=True)],
     )
 
     mocker.patch("app.organisations_client.get_organisation", return_value=organisation)
@@ -6248,7 +6575,7 @@ def test_should_set_default_org_email_branding_fails_if_other_live_services_in_o
     service = service_json(organisation_id=organisation["id"], organisation_type="local")
     mocker.patch(
         "app.organisations_client.get_organisation_services",
-        return_value=[service, service_json(id_="5678", restricted=False)],
+        return_value=[service, service_json(id_=str(UUID(version=4, int=5678)), restricted=False)],
     )
 
     mocker.patch("app.organisations_client.get_organisation", return_value=organisation)
@@ -6267,7 +6594,7 @@ def test_should_set_default_org_email_branding_succeeds_if_all_conditions_are_me
     service = service_json(organisation_id=organisation["id"], organisation_type="local", restricted=is_service_trial)
     mocker.patch(
         "app.organisations_client.get_organisation_services",
-        return_value=[service, service_json(id_="5678", restricted=True)],
+        return_value=[service, service_json(id_=str(UUID(version=4, int=5678)), restricted=True)],
     )
 
     mocker.patch("app.organisations_client.get_organisation", return_value=organisation)

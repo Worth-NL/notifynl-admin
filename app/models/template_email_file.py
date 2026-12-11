@@ -2,7 +2,7 @@ import math
 import uuid
 from contextlib import suppress
 from datetime import UTC, datetime, timedelta
-from typing import Any
+from pathlib import Path
 
 import boto3
 from flask import abort, current_app, url_for
@@ -12,7 +12,7 @@ from notifications_utils.s3 import s3download
 from notifications_utils.serialised_model import SerialisedModelCollection
 from notifications_utils.template import Template
 
-from app.models import JSONModel
+from app.models import JSONModel, UUIDStr
 from app.s3_client.s3_template_email_file_upload_client import (
     download_template_email_file_from_s3,
     upload_template_email_file_to_s3,
@@ -24,10 +24,10 @@ def _get_file_location(file_id: str, service_id: str) -> str:
 
 
 class TemplateEmailFile(JSONModel):
-    service_id: Any
-    template: Any
+    service_id: UUIDStr
+    template: Template
     filename: str
-    link_text: str
+    link_text: str | None
     retention_period: int
     validate_users_email: bool
     pending: bool
@@ -48,6 +48,7 @@ class TemplateEmailFile(JSONModel):
             template_id=template_id,
             filename=filename,
             created_by_id=current_user.id,
+            link_text=Path(filename).stem,
         )
         return file_id
 

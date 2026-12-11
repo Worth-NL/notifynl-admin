@@ -112,8 +112,10 @@ def test_landing_page(
         (
             None,
             [
-                "Om veiligheidsredenen moeten we bevestigen naar welk e-mailadres het bestand is gestuurd "
-                "voordat u het kunt downloaden.",
+                (
+                    "Om veiligheidsredenen moeten we bevestigen naar welk e-mailadres het bestand is gestuurd "
+                    "voordat u het kunt downloaden."
+                ),
             ],
             None,
             None,
@@ -121,8 +123,10 @@ def test_landing_page(
         (
             "http://example.com/",
             [
-                "Om veiligheidsredenen moeten we bevestigen naar welk e-mailadres het bestand is gestuurd "
-                "voordat u het kunt downloaden.",
+                (
+                    "Om veiligheidsredenen moeten we bevestigen naar welk e-mailadres het bestand is gestuurd "
+                    "voordat u het kunt downloaden."
+                ),
                 "Heeft u vragen? Neem contact op met Test Service.",
             ],
             "Neem contact op met Test Service",
@@ -131,8 +135,10 @@ def test_landing_page(
         (
             "me@example.com",
             [
-                "Om veiligheidsredenen moeten we bevestigen naar welk e-mailadres het bestand is gestuurd "
-                "voordat u het kunt downloaden.",
+                (
+                    "Om veiligheidsredenen moeten we bevestigen naar welk e-mailadres het bestand is gestuurd "
+                    "voordat u het kunt downloaden."
+                ),
                 "Heeft u vragen? Mail naar me@example.com.",
             ],
             "me@example.com",
@@ -141,8 +147,10 @@ def test_landing_page(
         (
             "0207 123 4567",
             [
-                "Om veiligheidsredenen moeten we bevestigen naar welk e-mailadres het bestand is gestuurd "
-                "voordat u het kunt downloaden.",
+                (
+                    "Om veiligheidsredenen moeten we bevestigen naar welk e-mailadres het bestand is gestuurd "
+                    "voordat u het kunt downloaden."
+                ),
                 "Heeft u vragen? Bel 0207 123 4567.",
             ],
             None,

@@ -12,7 +12,6 @@ from app.models.webauthn_credential import WebAuthnCredential, WebAuthnCredentia
 from tests.conftest import (
     create_api_user_active,
     create_user,
-    fake_uuid,
     normalize_spaces,
     url_for_endpoint_with_token,
 )
@@ -264,6 +263,28 @@ def test_should_redirect_to_user_profile_when_user_confirms_email_link(
         ),
         _expected_redirect=url_for("main.your_account"),
     )
+    mock_update_user_attribute.assert_called_once_with(api_user_active["id"], email_address="new_email@gov.uk")
+
+
+def test_email_confirm_rejects_token_for_a_different_user(
+    notify_admin,
+    client_request,
+    mock_update_user_attribute,
+):
+    other_user_id = "11111111-1111-1111-1111-111111111111"
+    token = generate_token(
+        payload=json.dumps({"user_id": other_user_id, "email": "attacker@example.gov.uk"}),
+        secret=notify_admin.config["SECRET_KEY"],
+        salt=notify_admin.config["DANGEROUS_SALT"],
+    )
+    client_request.get_url(
+        url_for_endpoint_with_token(
+            "main.your_account_email_confirm",
+            token=token,
+        ),
+        _expected_status=403,
+    )
+    assert not mock_update_user_attribute.called
 
 
 def test_should_show_mobile_number_page(
@@ -292,7 +313,9 @@ def test_change_your_mobile_number_page_shows_delete_link_if_user_on_email_auth(
     assert "Delete your number" in page.text
 
 
-def test_change_your_mobile_number_page_doesnt_show_delete_link_if_user_has_no_mobile_number(client_request, mocker):
+def test_change_your_mobile_number_page_doesnt_show_delete_link_if_user_has_no_mobile_number(
+    client_request, mocker, fake_uuid
+):
     user = create_user(id=fake_uuid, auth_type="email_auth", mobile_number=None)
     mocker.patch("app.user_api_client.get_user", return_value=user)
     page = client_request.get("main.your_account_mobile_number", _test_page_title=False)

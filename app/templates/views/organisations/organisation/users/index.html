@@ -2,15 +2,14 @@
 {% from "components/live-search.html" import live_search %}
 {% from "components/tick-cross.html" import tick_cross %}
 {% from "govuk_frontend_jinja/components/button/macro.html" import govukButton %}
+{% from "components/govuk-page-header.html" import govuk_page_header %}
 
 {% block org_page_title %}
   Team members
 {% endblock %}
 
 {% block maincolumn_content %}
-  <h1 class="heading-medium">
-    Team members
-  </h1>
+  {{ govuk_page_header("Team members", size="m") }}
 
   {% if show_search_box %}
     <div data-notify-module="autofocus">
@@ -26,13 +25,13 @@
             <h2 class="user-list-item-heading">
               {%- if user.name -%}
                 {% if current_user.platform_admin and not user.is_invited_user%}
-                  <span class="heading-small">
+                  <span class="govuk-!-font-weight-bold">
                     <a class="govuk-link govuk-link--text-colour" href="{{ url_for('main.user_information', user_id=user.id) }}">
                       {{ user.name }}
                     </a>
                   </span>&ensp;
                 {% else %}
-                  <span class="heading-small">{{ user.name }}</span>&ensp;
+                  <span class="govuk-!-font-weight-bold">{{ user.name }}</span>&ensp;
                 {% endif %}
               {%- endif -%}
               <span class="hint">

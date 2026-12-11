@@ -23,13 +23,13 @@
     <div class="js-stick-at-bottom-when-scrolling">
       <span class="email-files-selected-counter">
       {% if template.email_files | length == 0 %}
-        Geen bestanden toegevoegd
+        Geen bestanden
       {% elif template.email_files | length == 1 %}
-        1 bestand toegevoegd
+        1 bestand
       {% else %}
-        {{ template.email_files | length }} bestanden toegevoegd
+        {{ template.email_files | length }} bestanden
       {% endif %}
-
+      bijgevoegd
       </span>
 
         {{ govukButton({

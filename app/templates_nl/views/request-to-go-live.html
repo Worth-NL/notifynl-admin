@@ -17,11 +17,11 @@
     <div class="govuk-grid-column-full">
       {{ page_header('Maak uw service live') }}
       {% if current_service.has_active_go_live_request %}
-        {% set requester = 'You' if current_user.id == current_service.go_live_user.id else current_service.go_live_user.name %}
+        {% set requester = 'U' if current_user.id == current_service.go_live_user.id else current_service.go_live_user.name %}
         <p class="govuk-body">{{ requester }} stuurde een verzoek om live te gaan voor deze service.</p>
         <p class="govuk-body">Het kan tot één werkdag duren om een ​​service live te maken.Dit komt omdat we moeten controleren of het voldoet aan onze <a class="govuk-link govuk-link--no-visited-state" href="{{ url_for('main.terms_of_use') }}">gebruiksvoorwaarden</a>.</p>
       {% else %}
-        <p class="govuk-body">To remove the <a class="govuk-link govuk-link--no-visited-state" href="{{ url_for('main.guidance_trial_mode') }}">proefmodus</a> beperkingen en maak van uw service live:</p>
+        <p class="govuk-body">Om de beperkingen van de <a class="govuk-link govuk-link--no-visited-state" href="{{ url_for('main.guidance_trial_mode') }}">proefmodus</a> op te heffen en uw service live te maken:</p>
         <ol class="govuk-list govuk-list--number">
           <li>Voltooi de taken op deze pagina.</li>
           <li>Selecteer ‘Stuur een verzoek om live te gaan’</li>
@@ -31,11 +31,11 @@
         {% set task_list_items =
           [{
             "title": {
-              "text": "Bevestig dat uw service uniek is",
+              "text": "Bevestig de naam van uw service",
               "classes": "govuk-link--no-visited-state",
             },
-            "href": url_for('main.confirm_service_is_unique', service_id=current_service.id),
-            "status": completed_status if current_service.confirmed_unique else incomplete_status,
+            "href": url_for('main.confirm_service_name', service_id=current_service.id),
+            "status": completed_status if current_service.confirmed_service_name else incomplete_status,
           },
           {
             "title": {
@@ -68,7 +68,7 @@
           {% do task_list_items.extend([
             {
               "title": {
-                "text": "Choose a ‘from’ name",
+                "text": "Kies een afzendernaam",
                 "classes": "govuk-link--no-visited-state",
               },
               "href":  url_for('main.service_email_sender_change', service_id=current_service.id),
@@ -88,7 +88,7 @@
           {% do task_list_items.append(
             {
               "title": {
-                "text": "Wijzig uw sms -afzender -ID",
+                "text": "Wijzig uw sms-afzender-ID",
                 "classes": "govuk-link--no-visited-state",
               },
               "href": url_for('main.service_sms_senders', service_id=current_service.id),
@@ -96,12 +96,12 @@
             }
           )%}
         {% endif %}
-        <h2 class="govuk-heading-m">Jouw service</h2>
+        <h2 class="govuk-heading-m">Uw service</h2>
         {{ govukTaskList({
           "idPrefix": "request-to-go-live-service",
           "items": task_list_items
         }) }}
-        <h2 class="govuk-heading-m">Jouw organisatie</h2>
+        <h2 class="govuk-heading-m">Uw organisatie</h2>
         {# show task-list if agreement not accepted or #}
         {# the current user signed the org-level agreement #}
         {# this is because for other services in that org that want to go live #}

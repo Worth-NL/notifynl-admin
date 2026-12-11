@@ -2,6 +2,7 @@
 {% from "components/form.html" import form_wrapper %}
 {% from "components/page-footer.html" import page_footer %}
 {% from "govuk_frontend_jinja/components/summary-list/macro.html" import govukSummaryList %}
+{% from "components/govuk-page-header.html" import govuk_page_header %}
 
 {% block per_page_title %}
   Dagelijks volumerapport
@@ -9,9 +10,7 @@
 
 {% block platform_admin_content %}
 
-  <h1 class="heading-large">
-    Dagelijks volumerapport
-  </h1>
+  {{ govuk_page_header('Dagelijks volumerapport') }}
 
   {% call form_wrapper() %}
     {{ form.start_date(param_extensions={"hint": {"text": "Gebruik het formaat JJJJ-MM-DD"}}) }}
@@ -19,7 +18,7 @@
     {{ page_footer('Download rapport (CSV)') }}
   {% endcall %}
 
-  <h2 class="heading-medium">
+  <h2 class="govuk-heading-m">
     Gegevens opgenomen in het rapport
   </h2>
 

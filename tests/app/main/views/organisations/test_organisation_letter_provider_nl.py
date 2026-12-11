@@ -5,7 +5,7 @@ from flask import url_for
 from notifications_python_client.errors import HTTPError
 
 from tests import organisation_json
-from tests.conftest import ORGANISATION_ID, create_user, normalize_spaces, sample_uuid
+from tests.conftest import ORGANISATION_ID, SERVICE_ONE_ID, create_user, normalize_spaces, sample_uuid
 
 ENDPOINT_URL = "https://print.example.com/letters"
 PINGEN = {
@@ -86,7 +86,7 @@ def mock_set_letter_provider(notify_admin, mocker):
 def organisation_services(notify_admin, mocker):
     return mocker.patch(
         "app.organisations_client.get_organisation_services",
-        return_value=[{"id": "service-1", "name": "Dienst 1", "active": True, "restricted": False}],
+        return_value=[{"id": SERVICE_ONE_ID, "name": "Dienst 1", "active": True, "restricted": False}],
     )
 
 
@@ -379,7 +379,7 @@ def test_choosing_pingen_without_a_stored_letter_provider_saves_it(
     )
 
     mock_set_letter_provider.assert_called_once_with(
-        ORGANISATION_ID, {"provider": "pingen", "updated_by_id": org_member["id"]}, cached_service_ids=["service-1"]
+        ORGANISATION_ID, {"provider": "pingen", "updated_by_id": org_member["id"]}, cached_service_ids=[SERVICE_ONE_ID]
     )
     assert mock_events.called
 
@@ -396,7 +396,7 @@ def test_confirming_pingen_saves_it_and_logs_an_event(
     )
 
     mock_set_letter_provider.assert_called_once_with(
-        ORGANISATION_ID, {"provider": "pingen", "updated_by_id": org_member["id"]}, cached_service_ids=["service-1"]
+        ORGANISATION_ID, {"provider": "pingen", "updated_by_id": org_member["id"]}, cached_service_ids=[SERVICE_ONE_ID]
     )
     event_type, event_data = mock_events.call_args.args
     assert event_type == "update_organisation_letter_provider"
@@ -531,7 +531,7 @@ def test_saving_a_rest_endpoint(
             "mark_delivered_on_acceptance": False,
             "updated_by_id": org_member["id"],
         },
-        cached_service_ids=["service-1"],
+        cached_service_ids=[SERVICE_ONE_ID],
     )
     _, event_data = mock_events.call_args.args
     assert (event_data["old_provider"], event_data["new_provider"]) == ("pingen", "rest-endpoint")
@@ -1060,14 +1060,18 @@ def test_testing_the_connection_uses_the_typed_values_and_saves_nothing(
         (
             _finished("no_connection", status_code=None, reason="", body=None, error_kind="tls"),
             ".banner-dangerous",
-            "Geen verbinding met print.example.com. De beveiligde verbinding (TLS) kon niet worden opgezet, "
-            "bijvoorbeeld door een certificaat dat niet klopt.",
+            (
+                "Geen verbinding met print.example.com. De beveiligde verbinding (TLS) kon niet worden opgezet, "
+                "bijvoorbeeld door een certificaat dat niet klopt."
+            ),
         ),
         (
             _finished("no_reply", status_code=None, reason="", body=None, error_kind="read_timeout"),
             ".banner-default",
-            "Geen antwoord van het endpoint print.example.com. De testbrief kan wel zijn ontvangen. "
-            "Er kwam niet op tijd een antwoord.",
+            (
+                "Geen antwoord van het endpoint print.example.com. De testbrief kan wel zijn ontvangen. "
+                "Er kwam niet op tijd een antwoord."
+            ),
         ),
         (
             _finished("no_reply", step="token", host="idp.example.com", status_code=None, error_kind="closed"),
@@ -1077,8 +1081,10 @@ def test_testing_the_connection_uses_the_typed_values_and_saves_nothing(
         (
             _finished("no_reply", status_code=None, reason="", body=None, timed_out=True, duration_ms=59400),
             ".banner-default",
-            "Geen antwoord van het endpoint print.example.com. De testbrief kan wel zijn ontvangen. "
-            "NotifyNL is na 59 seconden gestopt met wachten op het antwoord.",
+            (
+                "Geen antwoord van het endpoint print.example.com. De testbrief kan wel zijn ontvangen. "
+                "NotifyNL is na 59 seconden gestopt met wachten op het antwoord."
+            ),
         ),
         (
             {"state": "finished", "outcome": "failed"},
@@ -1088,14 +1094,18 @@ def test_testing_the_connection_uses_the_typed_values_and_saves_nothing(
         (
             {"state": "finished", "outcome": "failed", "host": "print.example.com", "failed_reason": "stopped"},
             ".banner-default",
-            "De test kon niet worden uitgevoerd. Probeer het later opnieuw. "
-            "De test duurde langer dan een verbindingstest mag duren en is gestopt.",
+            (
+                "De test kon niet worden uitgevoerd. Probeer het later opnieuw. "
+                "De test duurde langer dan een verbindingstest mag duren en is gestopt."
+            ),
         ),
         (
             {"state": "finished", "outcome": "failed", "failed_reason": "address_refused"},
             ".banner-default",
-            "De test kon niet worden uitgevoerd. Probeer het later opnieuw. "
-            "NotifyNL kan het adres niet gebruiken: het is onbekend of intern. Er is niets verstuurd.",
+            (
+                "De test kon niet worden uitgevoerd. Probeer het later opnieuw. "
+                "NotifyNL kan het adres niet gebruiken: het is onbekend of intern. Er is niets verstuurd."
+            ),
         ),
     ],
 )

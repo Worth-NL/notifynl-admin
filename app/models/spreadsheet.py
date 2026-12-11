@@ -1,5 +1,6 @@
 import csv
 import logging
+from collections.abc import Iterable
 from contextlib import suppress
 from functools import lru_cache
 from io import BytesIO, StringIO
@@ -11,7 +12,7 @@ from typing import IO, Self, final
 import openpyxl
 import openpyxl.reader.excel
 import pyexcel
-from notifications_utils.eventlet import greenlet_thread_time_ns, greenlet_thread_time_ns_max_continuous
+from notifications_utils.greenlet import greenlet_thread_time_ns, greenlet_thread_time_ns_max_continuous
 from notifications_utils.interruptible_io import InterruptibleIOZipFile
 from notifications_utils.recipient_validation.email_address import validate_email_address
 from notifications_utils.recipient_validation.errors import InvalidEmailError
@@ -55,13 +56,15 @@ class Spreadsheet:
         if csv_data and rows:
             raise TypeError("Spreadsheet must be created from either rows or CSV data")
 
-        self._csv_data = csv_data or ""
+        if csv_data is not None:
+            self._csv_data = csv_data
+
         self._rows = rows or []
         self._row_limit = row_limit
 
     @property
     def as_csv_data(self) -> str:
-        if not self._csv_data:
+        if not hasattr(self, "_csv_data"):
             with StringIO() as converted:
                 output = csv.writer(converted)
                 for i, row in enumerate(self._rows):
@@ -78,19 +81,19 @@ class Spreadsheet:
         return self._csv_data
 
     @classmethod
-    def can_handle(cls, filename):
+    def can_handle(cls, filename) -> bool:
         return cls.get_extension(filename) in cls.ALLOWED_FILE_EXTENSIONS
 
     @staticmethod
-    def get_extension(filename):
+    def get_extension(filename: str) -> str:
         return path.splitext(filename)[1].lower().lstrip(".")
 
     @staticmethod
-    def normalise_newlines(file_content):
+    def normalise_newlines(file_content: IO) -> str:
         return "\r\n".join(file_content.read().decode("utf-8").splitlines())
 
     @classmethod
-    def from_rows(cls, rows, filename="", row_limit: int | None = None) -> Self:
+    def from_rows(cls, rows: Iterable, filename: str = "", row_limit: int | None = None) -> Self:
         return cls(rows=rows, filename=filename, row_limit=row_limit)
 
     @staticmethod
@@ -114,7 +117,7 @@ class Spreadsheet:
         """
 
         thread_times = {}
-        thread_time_start = greenlet_thread_time_ns() or 0  # returns None if not using eventlet
+        thread_time_start = greenlet_thread_time_ns() or 0  # returns None if not using eventlet/gevent
 
         book = openpyxl.load_workbook(
             file_content,
@@ -129,10 +132,11 @@ class Spreadsheet:
         if not sheet:
             return cls.from_rows(iter(()), filename)  # empty spreadsheet
 
-        thread_time_end = greenlet_thread_time_ns() or 0  # returns None if not using eventlet
+        thread_time_end = greenlet_thread_time_ns() or 0  # returns None if not using eventlet/gevent
         thread_times["load_workbook"] = {
             "elapsed_since_prev": thread_time_end - thread_time_start,
-            "max_cont_running": greenlet_thread_time_ns_max_continuous() or 0,  # returns None if not using eventlet
+            "max_cont_running": greenlet_thread_time_ns_max_continuous()
+            or 0,  # returns None if not using eventlet/gevent
         }
         thread_time_start = thread_time_end
 
@@ -151,10 +155,11 @@ class Spreadsheet:
         except StopIteration:
             raise cls.AllRowsHiddenError("Didn't find a non-hidden row before row limit reached") from None
 
-        thread_time_end = greenlet_thread_time_ns() or 0  # returns None if not using eventlet
+        thread_time_end = greenlet_thread_time_ns() or 0  # returns None if not using eventlet/gevent
         thread_times["calc_first_visible_row"] = {
             "elapsed_since_prev": thread_time_end - thread_time_start,
-            "max_cont_running": greenlet_thread_time_ns_max_continuous() or 0,  # returns None if not using eventlet
+            "max_cont_running": greenlet_thread_time_ns_max_continuous()
+            or 0,  # returns None if not using eventlet/gevent
         }
         thread_time_start = thread_time_end
 
@@ -173,10 +178,11 @@ class Spreadsheet:
                 ).strip():
                     header_last_nonempty_column = col_index
 
-        thread_time_end = greenlet_thread_time_ns() or 0  # returns None if not using eventlet
+        thread_time_end = greenlet_thread_time_ns() or 0  # returns None if not using eventlet/gevent
         thread_times["calc_header_last_nonempty_column"] = {
             "elapsed_since_prev": thread_time_end - thread_time_start,
-            "max_cont_running": greenlet_thread_time_ns_max_continuous() or 0,  # returns None if not using eventlet
+            "max_cont_running": greenlet_thread_time_ns_max_continuous()
+            or 0,  # returns None if not using eventlet/gevent
         }
         thread_time_start = thread_time_end
 
@@ -200,10 +206,11 @@ class Spreadsheet:
             for col_letter in (openpyxl_get_column_letter(col_index) for col_index in range(1, column_limit + 1))
         )
 
-        thread_time_end = greenlet_thread_time_ns() or 0  # returns None if not using eventlet
+        thread_time_end = greenlet_thread_time_ns() or 0  # returns None if not using eventlet/gevent
         thread_times["calc_visible_column_map"] = {
             "elapsed_since_prev": thread_time_end - thread_time_start,
-            "max_cont_running": greenlet_thread_time_ns_max_continuous() or 0,  # returns None if not using eventlet
+            "max_cont_running": greenlet_thread_time_ns_max_continuous()
+            or 0,  # returns None if not using eventlet/gevent
         }
         thread_time_start = thread_time_end
 
@@ -235,10 +242,11 @@ class Spreadsheet:
                 max_row_within_limit = max(max_row_within_limit, row_index)
                 max_col_within_limit = max(max_col_within_limit, col_index)
 
-        thread_time_end = greenlet_thread_time_ns() or 0  # returns None if not using eventlet
+        thread_time_end = greenlet_thread_time_ns() or 0  # returns None if not using eventlet/gevent
         thread_times["calc_max_within_limit"] = {
             "elapsed_since_prev": thread_time_end - thread_time_start,
-            "max_cont_running": greenlet_thread_time_ns_max_continuous() or 0,  # returns None if not using eventlet
+            "max_cont_running": greenlet_thread_time_ns_max_continuous()
+            or 0,  # returns None if not using eventlet/gevent
         }
         thread_time_start = thread_time_end
 
@@ -263,10 +271,11 @@ class Spreadsheet:
             )
         )
 
-        thread_time_end = greenlet_thread_time_ns() or 0  # returns None if not using eventlet
+        thread_time_end = greenlet_thread_time_ns() or 0  # returns None if not using eventlet/gevent
         thread_times["calc_merged_cell_map"] = {
             "elapsed_since_prev": thread_time_end - thread_time_start,
-            "max_cont_running": greenlet_thread_time_ns_max_continuous() or 0,  # returns None if not using eventlet
+            "max_cont_running": greenlet_thread_time_ns_max_continuous()
+            or 0,  # returns None if not using eventlet/gevent
         }
         thread_time_start = thread_time_end
 
@@ -364,7 +373,7 @@ class Spreadsheet:
         max_rows_to_check = 100
         max_email_addresses_allowed_per_column = 5
 
-        csv_reader = csv.reader(self._csv_data.splitlines())
+        csv_reader = csv.reader(self.as_csv_data.splitlines())
 
         for column in zip_longest(*islice(csv_reader, 0, max_rows_to_check), fillvalue=""):
             if sum(self.cell_contains_email_address(cell) for cell in column) > max_email_addresses_allowed_per_column:

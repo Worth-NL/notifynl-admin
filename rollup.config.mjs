@@ -1,8 +1,8 @@
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { nodeResolve } from '@rollup/plugin-node-resolve';
 import commonjs from '@rollup/plugin-commonjs';
 import terser from '@rollup/plugin-terser';
-import copy from 'rollup-plugin-copy';
+import { copy } from '@web/rollup-plugin-copy';
 import styles from "rollup-plugin-styler";
 import postCSSReplace from 'postcss-replace';
 
@@ -13,12 +13,6 @@ const paths = {
   govuk_frontend: 'node_modules/govuk-frontend/dist/'
 };
 
-const govukFrontendAssetPaths = {
-  images: `${paths.govuk_frontend}govuk/assets/images/**/*`,
-  fonts: `${paths.govuk_frontend}govuk/assets/fonts/**/*`,
-  manifest: `${paths.govuk_frontend}govuk/assets/manifest.json`,
-};
-
 // this repo uses .env rather than environment.sh; whichever entry point invokes rollup
 // (VS Code, make, or a raw `npm run build`/`npm run watch`), fall back to reading it directly
 // so /static/ prefixes in built CSS aren't stripped as if for a production CDN build
@@ -27,6 +21,20 @@ if (!process.env.NOTIFY_ENVIRONMENT && existsSync('.env')) {
   if (match) process.env.NOTIFY_ENVIRONMENT = match[1].trim();
 }
 
+// [NOTIFYNL] the Dutch error pages, written where upstream copies its own
+const copyErrorPagesNl = {
+  name: 'copy-error-pages-nl',
+  generateBundle() {
+    for (const name of readdirSync(`${paths.src}error_pages_nl`)) {
+      this.emitFile({
+        type: 'asset',
+        fileName: `error_pages/${name}`,
+        source: readFileSync(`${paths.src}error_pages_nl/${name}`)
+      });
+    }
+  }
+};
+
 const isDevelopment = Boolean(process.env.NOTIFY_ENVIRONMENT === 'development')
 
 export default [
@@ -34,8 +42,8 @@ export default [
   {
     input: paths.src + 'javascripts/esm/all-esm.mjs',
     output: {
-      dir: paths.dist + 'javascripts/',
-      entryFileNames: 'all-esm.mjs',
+      dir: paths.dist,
+      entryFileNames: 'javascripts/all-esm.mjs',
       format: 'es',
       sourcemap: true
     },
@@ -43,17 +51,19 @@ export default [
       commonjs(),
       nodeResolve(),
       terser(),
-      // copy images, error pages and govuk-frontend static assets
+      // copy images and error pages
       copy({
-        targets: [
-          { src: paths.src + 'error_pages_nl/**/*', dest: paths.dist + 'error_pages/' },
-          { src: govukFrontendAssetPaths.images, dest: paths.dist + 'images/' },
-          { src: govukFrontendAssetPaths.fonts, dest: paths.dist + 'fonts/' },
-          { src: govukFrontendAssetPaths.manifest, dest: paths.dist },
-          // NL images last, so they replace govuk-frontend's of the same name
-          { src: paths.src + 'images/**/*', dest: paths.dist + 'images/' },
-        ]
+        rootDir: paths.src,
+        patterns: ['images/**/*']
       }),
+      copyErrorPagesNl,
+      // govuk-frontend static assets
+      copy({
+        rootDir: `${paths.govuk_frontend}govuk/assets/`,
+        patterns: ['images/**/*', 'fonts/**/*', 'manifest.json'],
+        // [NOTIFYNL] NL images replace govuk-frontend's of the same name
+        exclude: readdirSync(`${paths.src}images`).map(name => `images/${name}`)
+      })
     ]
   },
   // SCSS compilation

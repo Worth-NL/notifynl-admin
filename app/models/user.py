@@ -8,7 +8,7 @@ from werkzeug.utils import cached_property
 
 from app.constants import PERMISSION_CAN_MAKE_SERVICES_LIVE
 from app.event_handlers import Events
-from app.models import JSONModel, ModelList
+from app.models import JSONModel, ModelList, UUIDStr
 from app.models.organisation import Organisation, Organisations
 from app.models.webauthn_credential import WebAuthnCredentials
 from app.notify_client import InviteTokenError
@@ -21,6 +21,16 @@ from app.utils.user_permissions import (
     all_ui_permissions,
     organisation_user_permission_names,
     translate_permissions_from_db_to_ui,
+)
+
+# The session is cleared when a user logs in. If you add a session key that is set
+# before login and still needed after it, it needs to be added here or it will be lost.
+SESSION_KEYS_KEPT_ON_LOGIN = (
+    "current_session_id",
+    "invited_user_id",
+    "invited_org_user_id",
+    "service_id",
+    "organisation_id",
 )
 
 
@@ -50,12 +60,12 @@ class User(BaseUser, UserMixin):
     can_use_webauthn: bool
     name: Any
     auth_type: Any
-    current_session_id: Any
+    current_session_id: UUIDStr | None
     failed_login_count: int
-    email_access_validated_at: datetime
-    logged_in_at: datetime
-    mobile_number: str
-    password_changed_at: datetime
+    email_access_validated_at: datetime | None
+    logged_in_at: datetime | None
+    mobile_number: str | None
+    password_changed_at: datetime | None
     receives_new_features_email: bool
     state: str
     take_part_in_research: bool
@@ -188,6 +198,13 @@ class User(BaseUser, UserMixin):
             return self
 
     def login(self):
+        # Imported here to avoid a circular import: app.main.views already import User.
+        from app.main import make_session_permanent
+
+        preserved = {key: session[key] for key in SESSION_KEYS_KEPT_ON_LOGIN if key in session}
+        session.clear()
+        session.update(preserved)
+        make_session_permanent()
         login_user(self)
         session["user_id"] = self.id
         session["session_start"] = datetime.now(UTC).isoformat()
@@ -722,10 +739,10 @@ class Users(ModelList):
         user = User.from_id(id)
 
         if not user:
-            return "Unknown" if capitalise_unknown else "an unknown user"
+            return "Onbekend" if capitalise_unknown else "een onbekende gebruiker"
 
         if user.name == "Archived user" and user.state == "inactive":
-            return "Archived user" if capitalise_unknown else "an archived user"
+            return "Gearchiveerde gebruiker" if capitalise_unknown else "een gearchiveerde gebruiker"
 
         return user.name
 

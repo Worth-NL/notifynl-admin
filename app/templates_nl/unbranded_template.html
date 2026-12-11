@@ -1,4 +1,13 @@
 {% extends "govuk_frontend_jinja/template.html"%}
+{% from "govuk_frontend_jinja/components/skip-link/macro.html" import govukSkipLink %}
+{% set htmlLang = "nl" %}
+
+{% block skipLink %}
+  {{ govukSkipLink({
+    "href": "#main-content",
+    "text": "Ga naar de hoofdinhoud"
+  }) }}
+{% endblock %}
 
 {% set cspNonce = request.csp_nonce %}
 {# govukRebrand needs to be set due to a check #}

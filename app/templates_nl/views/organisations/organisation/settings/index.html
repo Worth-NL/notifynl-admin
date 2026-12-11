@@ -1,12 +1,13 @@
 {% extends "org_template.html" %}
 {% from "govuk_frontend_jinja/components/summary-list/macro.html" import govukSummaryList %}
+{% from "components/govuk-page-header.html" import govuk_page_header %}
 
 {% block org_page_title %}
   Instellingen
 {% endblock %}
 
 {% block maincolumn_content %}
-  <h1 class="heading-medium">Instellingen</h1>
+  {{ govuk_page_header('Instellingen', size='m') }}
   {# org members see only the letter provider: every other setting, and its edit page, is platform-admin-only #}
   {% if current_user.platform_admin %}
   <div class="bottom-gutter-3-2">

@@ -4,13 +4,11 @@ from textwrap import dedent
 from unittest import mock
 from unittest.mock import ANY, PropertyMock
 from urllib.parse import parse_qs, urlparse
+from uuid import UUID, uuid4
 
 import pytest
 from flask import url_for
-from notifications_utils.clients.zendesk.zendesk_client import (
-    NotifySupportTicket,
-    NotifyTicketType,
-)
+from notifications_utils.clients.zendesk.zendesk_client import NotifySupportTicket, NotifyTicketType
 
 from app.models.branding import EmailBranding
 from tests import sample_uuid
@@ -48,18 +46,19 @@ def test_email_branding_options_page_shows_branding_if_set(
     mock_get_empty_email_branding_pool,
     mock_get_email_branding,
     mock_get_service_organisation,
+    fake_uuid,
     mocker,
 ):
     mocker.patch(
         "app.models.service.Service.email_branding_id",
         new_callable=PropertyMock,
-        return_value="some-random-branding",
+        return_value=fake_uuid,
     )
 
     page = client_request.get(".email_branding_options", service_id=SERVICE_ONE_ID)
     assert page.select_one("iframe")["src"] == url_for(
         "main.email_template",
-        branding_style="some-random-branding",
+        branding_style=fake_uuid,
         title="Preview of current email branding",
         email_branding_preview=True,
     )
@@ -116,15 +115,13 @@ def test_email_branding_options_shows_query_param_branding_choice_selected(
         return_value=organisation_one,
     )
     page = client_request.get(
-        ".email_branding_options",
-        service_id=SERVICE_ONE_ID,
-        branding_choice="email-branding-2-id",
+        ".email_branding_options", service_id=SERVICE_ONE_ID, branding_choice=str(UUID(version=4, int=2))
     )
 
     checked_radio_button = page.select(".govuk-radios__item input[checked]")
 
     assert len(checked_radio_button) == 1
-    assert checked_radio_button[0]["value"] == "email-branding-2-id"
+    assert checked_radio_button[0]["value"] == str(UUID(version=4, int=2))
 
 
 @pytest.mark.parametrize(
@@ -134,8 +131,8 @@ def test_email_branding_options_shows_query_param_branding_choice_selected(
             "nhs_central",
             [
                 (EmailBranding.NHS_ID, "NHS"),
-                ("email-branding-1-id", "Email branding name 1"),
-                ("email-branding-2-id", "Email branding name 2"),
+                (str(UUID(version=4, int=1)), "Email branding name 1"),
+                (str(UUID(version=4, int=2)), "Email branding name 2"),
                 ("something_else", "Something else"),
             ],
         ),
@@ -144,16 +141,16 @@ def test_email_branding_options_shows_query_param_branding_choice_selected(
             [
                 ("govuk", "GOV.UK"),
                 ("govuk_and_org", "GOV.UK and organisation one"),
-                ("email-branding-1-id", "Email branding name 1"),
-                ("email-branding-2-id", "Email branding name 2"),
+                (str(UUID(version=4, int=1)), "Email branding name 1"),
+                (str(UUID(version=4, int=2)), "Email branding name 2"),
                 ("something_else", "Something else"),
             ],
         ),
         (
             "other",
             [
-                ("email-branding-1-id", "Email branding name 1"),
-                ("email-branding-2-id", "Email branding name 2"),
+                (str(UUID(version=4, int=1)), "Email branding name 1"),
+                (str(UUID(version=4, int=2)), "Email branding name 2"),
                 ("something_else", "Something else"),
             ],
         ),
@@ -181,7 +178,7 @@ def test_email_branding_options_page_shows_branding_pool_options_if_branding_poo
     mocker.patch(
         "app.models.service.Service.email_branding_id",
         new_callable=PropertyMock,
-        return_value="some-random-branding",
+        return_value=str(uuid4()),
     )
 
     page = client_request.get(".email_branding_options", service_id=SERVICE_ONE_ID)
@@ -261,10 +258,7 @@ def test_email_branding_options_does_not_show_nhs_branding_twice(
         "email_branding"
     ]
     updated_branding_pool = create_email_branding_pool(additional_values=nhs_branding)
-    mocker.patch(
-        "app.models.branding.EmailBrandingPool._get_items",
-        return_value=updated_branding_pool,
-    )
+    mocker.patch("app.models.branding.EmailBrandingPool._get_items", return_value=updated_branding_pool)
 
     page = client_request.get(".email_branding_options", service_id=SERVICE_ONE_ID)
 
@@ -273,8 +267,8 @@ def test_email_branding_options_does_not_show_nhs_branding_twice(
         for radio in page.select("input[type=radio]")
     ] == [
         (EmailBranding.NHS_ID, "NHS"),
-        ("email-branding-1-id", "Email branding name 1"),
-        ("email-branding-2-id", "Email branding name 2"),
+        (str(UUID(version=4, int=1)), "Email branding name 1"),
+        (str(UUID(version=4, int=2)), "Email branding name 2"),
         ("something_else", "Something else"),
     ]
 
@@ -284,13 +278,14 @@ def test_email_branding_options_page_shows_preview_if_something_else_is_only_opt
     client_request,
     mock_get_email_branding,
     mock_get_empty_email_branding_pool,
+    fake_uuid,
     mocker,
 ):
     service_one["organisation_type"] = "other"
     mocker.patch(
         "app.models.service.Service.email_branding_id",
         new_callable=PropertyMock,
-        return_value="some-random-branding",
+        return_value=fake_uuid,
     )
 
     page = client_request.get(
@@ -335,10 +330,7 @@ def test_email_branding_options_page_shows_preview_if_something_else_is_only_opt
             {"options": "something_else"},
             "local",
             "main.email_branding_choose_banner_type",
-            {
-                "back_link": ".email_branding_options",
-                "branding_choice": "something_else",
-            },
+            {"back_link": ".email_branding_options", "branding_choice": "something_else"},
         ),
         (
             {"options": "organisation"},
@@ -411,13 +403,14 @@ def test_email_branding_options_page_redirects_to_choose_banner_type_page_if_som
     client_request,
     mock_get_email_branding,
     mock_get_empty_email_branding_pool,
+    fake_uuid,
     mocker,
 ):
     service_one["organisation_type"] = "other"
     mocker.patch(
         "app.models.service.Service.email_branding_id",
         new_callable=PropertyMock,
-        return_value="some-random-branding",
+        return_value=fake_uuid,
     )
 
     client_request.post(
@@ -475,6 +468,7 @@ def test_email_branding_options_redirects_to_branding_preview_for_a_branding_poo
     client_request,
     mock_get_email_branding,
     mock_get_email_branding_pool,
+    fake_uuid,
     mocker,
 ):
     organisation_one["organisation_type"] = "central"
@@ -488,18 +482,18 @@ def test_email_branding_options_redirects_to_branding_preview_for_a_branding_poo
     mocker.patch(
         "app.models.service.Service.email_branding_id",
         new_callable=PropertyMock,
-        return_value="some-random-branding",
+        return_value=fake_uuid,
     )
 
     client_request.post(
         ".email_branding_options",
         service_id=SERVICE_ONE_ID,
-        _data={"options": "email-branding-1-id"},
+        _data={"options": str(UUID(version=4, int=1))},
         _expected_status=302,
         _expected_redirect=url_for(
             "main.branding_option_preview",
             service_id=SERVICE_ONE_ID,
-            branding_choice="email-branding-1-id",
+            branding_choice=str(UUID(version=4, int=1)),
             branding_type="email",
         ),
     )
@@ -519,13 +513,13 @@ def test_email_branding_option_preview_page_displays_preview_of_chosen_branding(
     page = client_request.get(
         ".branding_option_preview",
         service_id=SERVICE_ONE_ID,
-        branding_choice="email-branding-1-id",
+        branding_choice=str(UUID(version=4, int=1)),
         branding_type="email",
     )
 
     assert page.select_one("iframe")["src"] == url_for(
         "main.email_template",
-        branding_style="email-branding-1-id",
+        branding_style=str(UUID(version=4, int=1)),
         title="Preview of new email branding",
         email_branding_preview=True,
     )
@@ -574,14 +568,14 @@ def test_email_branding_option_preview_changes_email_branding_when_user_confirms
     page = client_request.post(
         ".branding_option_preview",
         service_id=SERVICE_ONE_ID,
-        branding_choice="email-branding-1-id",
+        branding_choice=str(UUID(version=4, int=1)),
         branding_type="email",
         _follow_redirects=True,
     )
 
     mock_update_service.assert_called_once_with(
         SERVICE_ONE_ID,
-        email_branding="email-branding-1-id",
+        email_branding=str(UUID(version=4, int=1)),
     )
     assert page.select_one("h1").text == "Settings"
     assert normalize_spaces(page.select_one(".banner-default").text) == "You’ve updated your email branding"
@@ -590,13 +584,7 @@ def test_email_branding_option_preview_changes_email_branding_when_user_confirms
 @pytest.mark.parametrize(
     "endpoint, service_org_type, branding_preview_id, extra_args, iframe_title",
     [
-        (
-            "main.email_branding_govuk",
-            "central",
-            "__NONE__",
-            {},
-            "Preview of new email branding",
-        ),
+        ("main.email_branding_govuk", "central", "__NONE__", {}, "Preview of new email branding"),
         (
             "main.branding_nhs",
             "nhs_local",
@@ -636,10 +624,7 @@ def test_email_branding_govuk_and_nhs_pages(
     assert page.select_one("h1").text.strip() == "Confirm email branding"
     assert "Emails from service one will look like this" in normalize_spaces(page.text)
     assert page.select_one("iframe")["src"] == url_for(
-        "main.email_template",
-        branding_style=branding_preview_id,
-        title=iframe_title,
-        email_branding_preview=True,
+        "main.email_template", branding_style=branding_preview_id, title=iframe_title, email_branding_preview=True
     )
     assert normalize_spaces(page.select_one(".page-footer button").text.strip()) == "Confirm email branding"
 
@@ -753,11 +738,7 @@ def test_email_branding_request_page(client_request, service_one, mock_get_empty
     ),
 )
 def test_email_branding_request_back_to_new_email_branding_query_params(
-    client_request,
-    service_one,
-    mock_get_empty_email_branding_pool,
-    back_view,
-    back_view_args,
+    client_request, service_one, mock_get_empty_email_branding_pool, back_view, back_view_args
 ):
     service_one["organisation_type"] = "nhs_central"
 
@@ -771,10 +752,7 @@ def test_email_branding_request_back_to_new_email_branding_query_params(
     assert back_link["href"] == url_for(back_view, service_id=SERVICE_ONE_ID, **back_view_args)
 
 
-@pytest.mark.parametrize(
-    "back_link",
-    [".service_settings", ".email_branding_options", ".email_branding_choose_logo"],
-)
+@pytest.mark.parametrize("back_link", [".service_settings", ".email_branding_options", ".email_branding_choose_logo"])
 def test_email_branding_request_page_back_link_from_args(
     client_request, service_one, mock_get_empty_email_branding_pool, back_link
 ):
@@ -822,7 +800,7 @@ def test_email_branding_request_submit(
 
     mock_create_ticket = mocker.spy(NotifySupportTicket, "__init__")
     mock_send_ticket_to_zendesk = mocker.patch(
-        "app.main.views_nl.service_settings.branding.zendesk_client.send_ticket_to_zendesk",
+        "app.main.views.service_settings.branding.zendesk_client.send_ticket_to_zendesk",
         autospec=True,
     )
 
@@ -878,10 +856,7 @@ def test_email_branding_request_submit_shows_error_if_textbox_is_empty(
 
 
 def test_GET_email_branding_enter_government_identity_logo_text(client_request, service_one):
-    page = client_request.get(
-        "main.email_branding_enter_government_identity_logo_text",
-        service_id=service_one["id"],
-    )
+    page = client_request.get("main.email_branding_enter_government_identity_logo_text", service_id=service_one["id"])
 
     back_button = page.select_one("a.govuk-back-link")
     form = page.select_one("form")
@@ -889,8 +864,7 @@ def test_GET_email_branding_enter_government_identity_logo_text(client_request, 
     text_input = form.select_one("input")
 
     assert back_button["href"] == url_for(
-        "main.email_branding_request_government_identity_logo",
-        service_id=service_one["id"],
+        "main.email_branding_request_government_identity_logo", service_id=service_one["id"]
     )
     assert back_button.text.strip() == "Back"
     assert form["method"] == "post"
@@ -909,15 +883,15 @@ def test_GET_email_branding_enter_government_identity_logo_text(client_request, 
             [
                 {
                     "idx": 3,
-                    "id": "dfe1234",
+                    "id": str(UUID(version=4, int=1234)),
                     "name": "Department for Education - National Apprenticeship Service",
                 }
             ],
             None,
         ),
         (
-            [{"idx": 3, "id": "dfe1234", "name": "Department for EDUCATION"}],
-            "dfe1234",
+            [{"idx": 3, "id": str(UUID(version=4, int=1234)), "name": "Department for EDUCATION"}],
+            str(UUID(version=4, int=1234)),
         ),
     ),
 )
@@ -932,10 +906,7 @@ def test_email_branding_create_government_identity_logo(
         "app.models.branding.AllEmailBranding._get_items",
         return_value=create_email_brandings(5, non_standard_values=extra_brandings_to_create),
     )
-    page = client_request.get(
-        "main.email_branding_request_government_identity_logo",
-        service_id=service_one["id"],
-    )
+    page = client_request.get("main.email_branding_request_government_identity_logo", service_id=service_one["id"])
 
     back_button = page.select_one("a.govuk-back-link")
     continue_button = page.select_one("main a.govuk-button")
@@ -966,10 +937,7 @@ def test_GET_email_branding_enter_government_identity_logo_text_protects_against
     service_one["organisation"] = organisation_one["id"]
     mocker.patch("app.organisations_client.get_organisation", return_value=organisation_one)
 
-    page = client_request.get(
-        "main.email_branding_enter_government_identity_logo_text",
-        service_id=service_one["id"],
-    )
+    page = client_request.get("main.email_branding_enter_government_identity_logo_text", service_id=service_one["id"])
 
     hint = page.select_one("form .govuk-hint")
     assert not hint.select("script")
@@ -1071,10 +1039,10 @@ def test_POST_email_branding_enter_government_identity_logo_text(
     mocker,
 ):
     mock_send_ticket_to_zendesk = mocker.patch(
-        "app.main.views_nl.service_settings.branding.zendesk_client.send_ticket_to_zendesk",
+        "app.main.views.service_settings.branding.zendesk_client.send_ticket_to_zendesk",
         autospec=True,
     )
-    mock_flash = mocker.patch("app.main.views_nl.service_settings.branding.flash", autospec=True)
+    mock_flash = mocker.patch("app.main.views.service_settings.branding.flash", autospec=True)
 
     client_request.post(
         "main.email_branding_enter_government_identity_logo_text",
@@ -1098,10 +1066,7 @@ def test_POST_email_branding_enter_government_identity_logo_text(
                 **expected_extra_url_args,
             ),
             service_set_branding=url_for(
-                "main.service_set_branding",
-                service_id=SERVICE_ONE_ID,
-                branding_type="email",
-                _external=True,
+                "main.service_set_branding", service_id=SERVICE_ONE_ID, branding_type="email", _external=True
             ),
         )
         .strip()
@@ -1240,11 +1205,7 @@ def test_only_central_org_services_can_see_email_branding_choose_logo_page(clien
             "something_else",
             "org",
             ".email_branding_choose_banner_type",
-            {
-                "back_link": ".email_branding_choose_logo",
-                "branding_choice": "something_else",
-                "logo_type": "org",
-            },
+            {"back_link": ".email_branding_choose_logo", "branding_choice": "something_else", "logo_type": "org"},
         ),
         (
             "something_else",
@@ -1256,11 +1217,7 @@ def test_only_central_org_services_can_see_email_branding_choose_logo_page(clien
             "org",
             "org",
             ".email_branding_choose_banner_type",
-            {
-                "back_link": ".email_branding_choose_logo",
-                "branding_choice": "org",
-                "logo_type": "org",
-            },
+            {"back_link": ".email_branding_choose_logo", "branding_choice": "org", "logo_type": "org"},
         ),
         (
             "org",
@@ -1288,12 +1245,7 @@ def test_only_central_org_services_can_see_email_branding_choose_logo_page(clien
     ],
 )
 def test_email_branding_choose_logo_redirects_to_right_page(
-    client_request,
-    service_one,
-    branding_choice,
-    selected_option,
-    expected_endpoint,
-    extra_url_args,
+    client_request, service_one, branding_choice, selected_option, expected_endpoint, extra_url_args
 ):
     client_request.post(
         ".email_branding_choose_logo",
@@ -1383,23 +1335,16 @@ def test_POST_email_branding_upload_logo_success(
 ):
     antivirus_mock = mocker.patch("app.extensions.antivirus_client.scan", return_value=True)
     mock_save_temporary = mocker.patch(
-        "app.main.views_nl.service_settings.branding.logo_client.save_temporary_logo",
-        return_value="my-logo-path",
+        "app.main.views.service_settings.branding.logo_client.save_temporary_logo", return_value="my-logo-path"
     )
 
     mocker.patch.dict(
-        "flask.current_app.config",
-        {"EMAIL_BRANDING_MIN_LOGO_HEIGHT_PX": 1, "EMAIL_BRANDING_MAX_LOGO_WIDTH_PX": 1},
+        "flask.current_app.config", {"EMAIL_BRANDING_MIN_LOGO_HEIGHT_PX": 1, "EMAIL_BRANDING_MAX_LOGO_WIDTH_PX": 1}
     )
 
     client_request.post(
         "main.email_branding_upload_logo",
-        _data={
-            "logo": (
-                open("tests/test_img_files/small-but-perfectly-formed.png", "rb"),
-                "logo.png",
-            )
-        },
+        _data={"logo": (open("tests/test_img_files/small-but-perfectly-formed.png", "rb"), "logo.png")},
         service_id=service_one["id"],
         **email_branding_data,
         _expected_redirect=url_for(
@@ -1430,21 +1375,11 @@ def test_POST_email_branding_upload_logo_success(
                 "The file must be smaller than 2MB",
             ),
             (
-                lambda: {
-                    "logo": (
-                        open("tests/test_img_files/corrupt-magic-numbers.png", "rb"),
-                        "logo.png",
-                    )
-                },
+                lambda: {"logo": (open("tests/test_img_files/corrupt-magic-numbers.png", "rb"), "logo.png")},
                 "Logo must be a PNG file",
             ),
             (
-                lambda: {
-                    "logo": (
-                        open("tests/test_img_files/truncated.png", "rb"),
-                        "logo.png",
-                    )
-                },
+                lambda: {"logo": (open("tests/test_img_files/truncated.png", "rb"), "logo.png")},
                 "Notify cannot read this file",
             ),
         )
@@ -1461,7 +1396,7 @@ def test_POST_email_branding_upload_logo_validation_errors(
     if callable(post_data):
         post_data = post_data()
 
-    mock_save_temporary = mocker.patch("app.main.views_nl.service_settings.branding.logo_client.save_temporary_logo")
+    mock_save_temporary = mocker.patch("app.main.views.service_settings.branding.logo_client.save_temporary_logo")
 
     with mock.patch.dict("app.main.validators.current_app.config", {"ANTIVIRUS_ENABLED": False}):
         page = client_request.post(
@@ -1490,7 +1425,7 @@ def test_POST_email_branding_upload_logo_enforces_minimum_logo_height(
     expect_error,
     mocker,
 ):
-    mocker.patch("app.main.views_nl.service_settings.branding.logo_client.save_temporary_logo")
+    mocker.patch("app.main.views.service_settings.branding.logo_client.save_temporary_logo")
     mocker.patch("app.utils.image_processing.ImageProcessor")
 
     with mock.patch.dict(
@@ -1503,12 +1438,7 @@ def test_POST_email_branding_upload_logo_enforces_minimum_logo_height(
     ):
         page = client_request.post(
             "main.email_branding_upload_logo",
-            _data={
-                "logo": (
-                    open("tests/test_img_files/its-a-tall-one.png", "rb"),
-                    "logo.png",
-                )
-            },
+            _data={"logo": (open("tests/test_img_files/its-a-tall-one.png", "rb"), "logo.png")},
             service_id=service_one["id"],
             _expected_status=400 if expect_error else 302,
         )
@@ -1522,7 +1452,7 @@ def test_POST_email_branding_upload_logo_resizes_and_pads_wide_short_logo(
     service_one,
     mocker,
 ):
-    mocker.patch("app.main.views_nl.service_settings.branding.logo_client.save_temporary_logo")
+    mocker.patch("app.main.views.service_settings.branding.logo_client.save_temporary_logo")
     mock_image_processor = mocker.patch("app.main.forms.ImageProcessor")
     mock_image_processor().height = ComparablePropertyMock(side_effect=[26, 13])
     mock_image_processor().width = 100
@@ -1537,12 +1467,7 @@ def test_POST_email_branding_upload_logo_resizes_and_pads_wide_short_logo(
     ):
         client_request.post(
             "main.email_branding_upload_logo",
-            _data={
-                "logo": (
-                    open("tests/test_img_files/small-but-perfectly-formed.png", "rb"),
-                    "logo.png",
-                )
-            },
+            _data={"logo": (open("tests/test_img_files/small-but-perfectly-formed.png", "rb"), "logo.png")},
             service_id=service_one["id"],
             _expected_status=302,
         )
@@ -1602,10 +1527,7 @@ def test_GET_email_branding_set_alt_text_shows_current_org_in_hint_text(
             {"brand_type": "org"},
             "/services/596364a0-858e-42c8-9062-a8fe822260eb/service-settings/email-branding/upload-logo?brand_type=org",
         ),
-        (
-            {},
-            "/services/596364a0-858e-42c8-9062-a8fe822260eb/service-settings/email-branding/add-banner",
-        ),
+        ({}, "/services/596364a0-858e-42c8-9062-a8fe822260eb/service-settings/email-branding/add-banner"),
     ),
 )
 def test_GET_email_branding_set_alt_text_redirects_on_missing_query_params(
@@ -1643,7 +1565,7 @@ def test_POST_email_branding_set_alt_text_shows_error(client_request, service_on
     "brand_type, expected_name",
     (
         ("org", "some alt text"),
-        ("both", "Rijkshuisstijl and some alt text"),
+        ("both", "GOV.UK and some alt text"),
     ),
 )
 def test_POST_email_branding_set_alt_text_creates_branding_adds_to_pool_and_redirects(
@@ -1660,18 +1582,16 @@ def test_POST_email_branding_set_alt_text_creates_branding_adds_to_pool_and_redi
     expected_name,
 ):
     service_one["organisation"] = ORGANISATION_ID
-    mock_flash = mocker.patch("app.main.views_nl.service_settings.branding.flash")
+    mock_flash = mocker.patch("app.main.views.service_settings.branding.flash")
     mock_save_permanent = mocker.patch(
-        "app.main.views_nl.service_settings.branding.logo_client.save_permanent_logo",
+        "app.main.views.service_settings.branding.logo_client.save_permanent_logo",
         return_value="permanent-example.png",
     )
     mock_should_set_default_org_email_branding = mocker.patch(
-        "app.main.views_nl.service_settings.branding._should_set_default_org_email_branding",
-        return_value=False,
+        "app.main.views.service_settings.branding._should_set_default_org_email_branding", return_value=False
     )
     mock_add_to_branding_pool = mocker.patch(
-        "app.organisations_client.add_brandings_to_email_branding_pool",
-        return_value=None,
+        "app.organisations_client.add_brandings_to_email_branding_pool", return_value=None
     )
     client_request.post(
         "main.email_branding_set_alt_text",
@@ -1689,8 +1609,6 @@ def test_POST_email_branding_set_alt_text_creates_branding_adds_to_pool_and_redi
         text=None,
         colour=None,
         brand_type=brand_type,
-        height=None,
-        alignment="left",
         created_by_id=active_user_with_permissions["id"],
     )
     mock_add_to_branding_pool.assert_called_once_with(service_one["organisation"], [fake_uuid])
@@ -1723,11 +1641,11 @@ def test_POST_email_branding_set_alt_text_creates_branding_and_redirects_if_serv
     mocker,
 ):
     mock_save_permanent = mocker.patch(
-        "app.main.views_nl.service_settings.branding.logo_client.save_permanent_logo",
+        "app.main.views.service_settings.branding.logo_client.save_permanent_logo",
         return_value="permanent-example.png",
     )
     mock_set_default_org_email_branding = mocker.patch(
-        "app.main.views_nl.service_settings.branding._should_set_default_org_email_branding"
+        "app.main.views.service_settings.branding._should_set_default_org_email_branding"
     )
     mock_add_to_branding_pool = mocker.patch("app.organisations_client.add_brandings_to_email_branding_pool")
 
@@ -1747,8 +1665,6 @@ def test_POST_email_branding_set_alt_text_creates_branding_and_redirects_if_serv
         text=None,
         colour=None,
         brand_type="org",
-        height=None,
-        alignment="left",
         created_by_id=active_user_with_permissions["id"],
     )
     assert not mock_add_to_branding_pool.called
@@ -1781,16 +1697,14 @@ def test_POST_email_branding_set_alt_text_creates_branding_sets_org_default_if_a
 ):
     service_one["organisation"] = ORGANISATION_ID
     mock_save_permanent = mocker.patch(
-        "app.main.views_nl.service_settings.branding.logo_client.save_permanent_logo",
+        "app.main.views.service_settings.branding.logo_client.save_permanent_logo",
         return_value="permanent-example.png",
     )
     mock_should_set_default_org_email_branding = mocker.patch(
-        "app.main.views_nl.service_settings.branding._should_set_default_org_email_branding",
-        return_value=True,
+        "app.main.views.service_settings.branding._should_set_default_org_email_branding", return_value=True
     )
     mock_add_to_branding_pool = mocker.patch(
-        "app.organisations_client.add_brandings_to_email_branding_pool",
-        return_value=None,
+        "app.organisations_client.add_brandings_to_email_branding_pool", return_value=None
     )
     client_request.post(
         "main.email_branding_set_alt_text",
@@ -1809,8 +1723,6 @@ def test_POST_email_branding_set_alt_text_creates_branding_sets_org_default_if_a
         text=None,
         colour=None,
         brand_type="org",
-        height=None,
-        alignment="left",
         created_by_id=active_user_with_permissions["id"],
     )
     mock_add_to_branding_pool.assert_called_once_with(service_one["organisation"], [fake_uuid])
@@ -1849,11 +1761,7 @@ def test_email_branding_choose_banner_type_page(
     service_one["organisation"] = organisation_one
     mocker.patch("app.organisations_client.get_organisation", return_value=organisation_one)
 
-    page = client_request.get(
-        "main.email_branding_choose_banner_type",
-        service_id=SERVICE_ONE_ID,
-        **url_params,
-    )
+    page = client_request.get("main.email_branding_choose_banner_type", service_id=SERVICE_ONE_ID, **url_params)
 
     form = page.select_one("form")
     submit_button = page.select_one("button.page-footer__button")
@@ -1863,10 +1771,7 @@ def test_email_branding_choose_banner_type_page(
 
     assert form["method"] == "post"
     assert "Continue" in submit_button.text
-    assert [radio["value"] for radio in page.select("input[type=radio]")] == [
-        "org_banner",
-        "org",
-    ]
+    assert [radio["value"] for radio in page.select("input[type=radio]")] == ["org_banner", "org"]
     assert not page.select(".govuk-radios__item input[checked]")
 
     assert back_button["href"] == url_for(back_button_url, service_id=SERVICE_ONE_ID)
@@ -1917,11 +1822,7 @@ def test_any_org_type_can_see_email_branding_choose_banner_type_page(
 
 @pytest.mark.parametrize("banner_type", ["org", "org_banner"])
 def test_email_branding_choose_banner_type_shows_banner_type_form_prefilled(client_request, service_one, banner_type):
-    page = client_request.get(
-        ".email_branding_choose_banner_type",
-        service_id=SERVICE_ONE_ID,
-        brand_type=banner_type,
-    )
+    page = client_request.get(".email_branding_choose_banner_type", service_id=SERVICE_ONE_ID, brand_type=banner_type)
 
     checked_radio_button = page.select(".govuk-radios__item input[checked]")
 
@@ -1933,11 +1834,7 @@ def test_email_branding_choose_banner_type_shows_banner_type_form_prefilled(clie
     "selected_option, expected_endpoint, url_for_kwargs",
     [
         ("org", ".email_branding_upload_logo", {"brand_type": "org"}),
-        (
-            "org_banner",
-            ".email_branding_choose_banner_colour",
-            {"brand_type": "org_banner"},
-        ),
+        ("org_banner", ".email_branding_choose_banner_colour", {"brand_type": "org_banner"}),
     ],
 )
 def test_email_branding_choose_banner_type_redirects_to_right_page(
@@ -1981,9 +1878,7 @@ def test_GET_email_branding_choose_banner_colour(client_request, service_one):
     skip_link = page.select("main a")[-1]
 
     assert back_button["href"] == url_for(
-        "main.email_branding_choose_banner_type",
-        service_id=service_one["id"],
-        brand_type="org_banner",
+        "main.email_branding_choose_banner_type", service_id=service_one["id"], brand_type="org_banner"
     )
     assert form["method"] == "post"
     assert "Continue" in submit_button.text
@@ -2007,10 +1902,7 @@ def test_POST_email_branding_choose_banner_colour(client_request, service_one):
         _data={"hex_colour": "#abcdef"},
         _expected_status=302,
         _expected_redirect=url_for(
-            "main.email_branding_upload_logo",
-            service_id=service_one["id"],
-            brand_type="org_banner",
-            colour="#abcdef",
+            "main.email_branding_upload_logo", service_id=service_one["id"], brand_type="org_banner", colour="#abcdef"
         ),
     )
 
@@ -2033,9 +1925,7 @@ def test_POST_email_branding_choose_banner_colour_handles_hex_colour_variations(
         _data={"hex_colour": hex_colour},
         _expected_status=302,
         _expected_redirect=url_for(
-            "main.email_branding_upload_logo",
-            service_id=service_one["id"],
-            colour=expected_query_param,
+            "main.email_branding_upload_logo", service_id=service_one["id"], colour=expected_query_param
         ),
     )
 

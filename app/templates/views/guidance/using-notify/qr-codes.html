@@ -1,4 +1,5 @@
 {% extends "content_template.html" %}
+{% from "components/govuk-page-header.html" import govuk_page_header %}
 
 {# Used by the content_template.html layout, prefixes the "navigation" accessible name #}
 {% set navigation_label_prefix = 'Using Notify' %}
@@ -9,13 +10,13 @@
 
 {% block content_column_content %}
 
-  <h1 class="heading-large">Add a QR code to a letter template</h1>
+  {{ govuk_page_header('Add a QR code to a letter template') }}
 
   <p class="govuk-body">A QR code lets the recipient of a letter visit your website without having to type in the URL.</p>
 
   <p class="govuk-body">When you add a QR code to your letter, you must provide an alternative for people who cannot scan QR codes. For example, a short URL that’s easy to read or written instructions on how to find your website.</p>
 
-  <h2 class="heading-medium">How to add QR codes</h2>
+  <h2 class="govuk-heading-m">How to add QR codes</h2>
 
   <p class="govuk-body">You can either:</p>
 
@@ -26,7 +27,7 @@
 
   <p class="govuk-body">Do not add more than one QR code per page.</p>
 
-  <h3 class="heading-small">Add the same QR code to every letter you send</h3>
+  <h3 class="govuk-heading-s">Add the same QR code to every letter you send</h3>
 
   <p class="govuk-body">Copy this example to add a QR code to your letter template:</p>
 
@@ -34,7 +35,7 @@
 
   <p class="govuk-body">Leave one empty line space before and after the QR code.</p>
 
-  <h3 class="heading-small">Personalise the QR code each time you send a letter</h3>
+  <h3 class="govuk-heading-s">Personalise the QR code each time you send a letter</h3>
 
   <p class="govuk-body">Use <a class="govuk-link govuk-link--no-visited-state" href="{{ url_for('main.guidance_personalisation') }}">placeholders</a> to personalise all or part of the link contained in a QR code.</p>
 

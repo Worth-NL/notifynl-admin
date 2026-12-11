@@ -3,6 +3,7 @@
 {% from "govuk_frontend_jinja/components/button/macro.html" import govukButton %}
 {% from "jinja_templates_overrides/components/back-link/macro.html" import govukBackLink %}
 {% from "govuk_frontend_jinja/components/tag/macro.html" import govukTag %}
+{% from "govuk_frontend_jinja/components/notification-banner/macro.html" import govukNotificationBanner %}
 
 {% block service_page_title %}
   API-sleutels
@@ -13,6 +14,29 @@
 {% endblock %}
 
 {% block maincolumn_content %}
+
+  {% if current_service.api_keys.number_needing_rotation %}
+    {% call govukNotificationBanner({
+      "titleText": "Vervang uw API-sleutel" if current_service.api_keys.number_needing_rotation == 1 else "Vervang uw API-sleutels",
+      "classes": "govuk-!-margin-bottom-6"
+    }) %}
+      {% if current_service.api_keys.number_needing_rotation == 1 %}
+        <p class="govuk-body govuk-!-font-weight-bold">
+          Uw API-sleutel is ouder dan 12 maanden.
+        </p>
+        <p class="govuk-body govuk-!-font-weight-bold govuk-!-margin-bottom-0">
+          Vervang deze sleutel minstens één keer per jaar of verwijder hem als u hem niet meer nodig heeft.
+        </p>
+      {% else %}
+        <p class="govuk-body govuk-!-font-weight-bold">
+          U heeft {{ current_service.api_keys.number_needing_rotation }} API-sleutels die ouder zijn dan 12 maanden.
+        </p>
+        <p class="govuk-body govuk-!-font-weight-bold govuk-!-margin-bottom-0">
+          Vervang deze sleutels minstens één keer per jaar of verwijder de sleutels die u niet meer nodig heeft.
+        </p>
+      {% endif %}
+    {% endcall %}
+  {% endif %}
 
   {{ page_header('API-sleutels') }}
 
@@ -51,7 +75,16 @@
 
           <p class="api-key__metadata">
             Aangemaakt door {{ user_getter(item.created_by, capitalise_unknown=False) }}
-            <time datetime="{{ item.created_at }}">{{ item.created_at|format_delta }}</time>
+            <time datetime="{{ item.created_at }}" title="{{ item.created_at }}">{{ item.created_at|format_delta_days }}</time>
+          </p>
+          <p class="api-key__metadata">
+            {% if not item.last_used and item.created_at > api_key_usage_start_date %}
+              Nooit gebruikt
+            {% elif not item.last_used and item.created_at <= api_key_usage_start_date %}
+              Al <time datetime="{{ api_key_usage_start_date|format_delta_as_html_duration }}">{{ api_key_usage_start_date|format_delta_days_no_ago }}</time> niet gebruikt
+            {% else %}
+              Laatst gebruikt <time datetime="{{ item.last_used|format_date_numeric }}" title="{{ item.last_used|format_date_numeric }}">{{ item.last_used|format_delta_days }}</time>
+            {% endif %}
           </p>
         </li>
       {% endfor %}

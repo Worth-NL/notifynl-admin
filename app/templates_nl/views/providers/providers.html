@@ -1,5 +1,6 @@
 {% extends "views/platform-admin/_base_template.html" %}
-{% from "components/table.html" import list_table, text_field, link_field, optional_text_field %}
+{% from "govuk_frontend_jinja/components/table/macro.html" import govukTable %}
+{% from "components/govuk-page-header.html" import govuk_page_header %}
 
 {% block per_page_title %}
 Providers
@@ -7,114 +8,201 @@ Providers
 
 {% block platform_admin_content %}
 
-  <h1 class="heading-medium">Providers</h1>
+  {{ govuk_page_header("Providers", size="m") }}
 
-  <h2 class="heading-medium">SMS</h2>
+  <h2 class="govuk-heading-m">SMS</h2>
 
   <a class="govuk-link govuk-link--no-visited-state" href="{{ url_for('main.edit_sms_provider_ratio') }}">Prioriteit wijzigen</a>
 
-  {% call(item, row_number) list_table(
-      domestic_sms_providers,
-      caption="Binnenlandse SMS-providers",
-      caption_visible=False,
-      empty_message='Geen binnenlandse SMS-providers',
-      field_headings=['Provider', 'Prioriteit', '% maandelijks verkeer', 'Actief', 'Laatst bijgewerkt', 'Bijgewerkt door', 'Reden'],
-      field_headings_visible=True,
-      give_rows_ids=False,
-  ) %}
+  {% if domestic_sms_providers %}
+    {% set table_headers = [
+        { "text": "Provider" },
+        { "text": "Prioriteit" },
+        { "text": "% maandelijks verkeer" },
+        { "text": "Actief" },
+        { "text": "Laatst bijgewerkt" },
+        { "text": "Bijgewerkt door" },
+        { "text": "Reden" }
+    ] %}
 
-      {{ link_field(item.display_name, url_for('main.view_provider', provider_id=item.id)) }}
+    {% set table_rows = [] %}
+    {% for item in domestic_sms_providers %}
 
-      {{ optional_text_field(item.priority if item.active, default='Geen') }}
+        {% set provider_link_html %}
+        <a class="govuk-link govuk-link--no-visited-state" href="{{ url_for('main.view_provider', provider_id=item.id) }}">
+            {{ item.display_name }}
+        </a>
+        {% endset %}
 
-      {{ text_field(item.monthly_traffic) }}
+        {% do table_rows.append([
+            {
+                "html": provider_link_html
+            },
+            {
+                "text": (item.priority if item.active else None) or "Geen"
+            },
+            {
+                "text": item.monthly_traffic or 0
+            },
+            {
+                "text": item.active
+            },
+            {
+                "text": item.updated_at|format_datetime_short if item.updated_at else "Geen"
+            },
+            {
+                "text": item.created_by_name or "Geen"
+            },
+            {
+                "text": item.reason or "Geen"
+            }
+        ]) %}
+    {% endfor %}
 
-      {{ text_field(item.active) }}
+    {{ govukTable({
+        "caption": "Binnenlandse SMS-providers",
+        "captionClasses": "govuk-visually-hidden",
+        "classes": "notify-table notify-table--body-small",
+        "head": table_headers,
+        "rows": table_rows
+    }) }}
+    {% else %}
+    <p class="govuk-body">Geen binnenlandse SMS-providers</p>
+    {% endif %}
 
-      {{ optional_text_field(
-          item.updated_at|format_datetime_short if item.updated_at,
-          default='Geen'
-      ) }}
+  <h2 class="govuk-heading-m">E-mail</h2>
 
-      {{ optional_text_field(item.created_by_name, default='Geen') }}
+  {% if email_providers %}
+    {% set table_headers = [
+        { "text": "Provider" },
+        { "text": "Actief" },
+        { "text": "Laatst bijgewerkt" },
+        { "text": "Bijgewerkt door" }
+    ] %}
 
-      {{ optional_text_field(item.reason, default='Geen') }}
+    {% set table_rows = [] %}
+    {% for item in email_providers %}
 
-  {% endcall %}
+        {% set email_provider_link_html %}
+            <a class="govuk-link govuk-link--no-visited-state" href="{{ url_for('main.view_provider', provider_id=item.id) }}">
+                {{ item.display_name }}
+            </a>
+        {% endset %}
 
-  <h2 class="heading-medium">E-mail</h2>
+        {% do table_rows.append([
+            {
+                "html": email_provider_link_html
+            },
+            {
+                "text": item.active
+            },
+            {
+                "text": item.updated_at|format_datetime_short if item.updated_at else "Geen"
+            },
+            {
+                "text": item.created_by_name or "Geen"
+            }
+        ]) %}
+    {% endfor %}
 
-  {% call(item, row_number) list_table(
-      email_providers,
-      caption="E-mailproviders",
-      caption_visible=False,
-      empty_message='Geen e-mailproviders',
-      field_headings=['Provider', 'Actief', 'Laatst bijgewerkt', 'Bijgewerkt door'],
-      field_headings_visible=True
-  ) %}
+    {{ govukTable({
+        "caption": "E-mailproviders",
+        "captionClasses": "govuk-visually-hidden",
+        "classes": "notify-table notify-table--body-small",
+        "head": table_headers,
+        "rows": table_rows
+    }) }}
+    {% else %}
+        <p class="govuk-body no-data">Geen e-mailproviders</p>
+    {% endif %}
 
-      {{ link_field(item.display_name, url_for('main.view_provider', provider_id=item.id)) }}
+  <h2 class="govuk-heading-m">Internationale SMS-providers</h2>
 
-      {{ text_field(item.active) }}
+  {% if intl_sms_providers %}
+    {% set table_headers = [
+        { "text": "Provider" },
+        { "text": "Actief" },
+        { "text": "Laatst bijgewerkt" },
+        { "text": "Bijgewerkt door" }
+    ] %}
 
-      {{ optional_text_field(
-        item.updated_at|format_datetime_short if item.updated_at,
-        default='Geen'
-      ) }}
+    {% set table_rows = [] %}
+    {% for item in intl_sms_providers %}
 
-      {{ optional_text_field(item.created_by_name, default='Geen') }}
-  {% endcall %}
+        {% set sms_provider_link_html %}
+        <a class="govuk-link govuk-link--no-visited-state" href="{{ url_for('main.view_provider', provider_id=item.id) }}">
+            {{ item.display_name }}
+        </a>
+        {% endset %}
 
-  <h2 class="heading-medium">Internationale SMS-providers</h2>
+        {% do table_rows.append([
+            {
+                "html": sms_provider_link_html
+            },
+            {
+                "text": item.active
+            },
+            {
+                "text": item.updated_at|format_datetime_short if item.updated_at else "Geen"
+            },
+            {
+                "text": item.created_by_name or "Geen"
+            }
+        ]) %}
+    {% endfor %}
 
-  {% call(item, row_number) list_table(
-      intl_sms_providers,
-      caption="Internationale SMS-providers",
-      caption_visible=False,
-      empty_message='Geen internationale SMS-providers',
-      field_headings=['Provider', 'Actief', 'Laatst bijgewerkt', 'Bijgewerkt door'],
-      field_headings_visible=True
-  ) %}
+    {{ govukTable({
+        "caption": "Internationale SMS-providers",
+        "captionClasses": "govuk-visually-hidden",
+        "classes": "notify-table notify-table--body-small",
+        "head": table_headers,
+        "rows": table_rows
+    }) }}
+    {% else %}
+        <p class="govuk-body no-data">Geen internationale SMS-providers</p>
+    {% endif %}
 
-      {{ link_field(item.display_name, url_for('main.view_provider', provider_id=item.id)) }}
-
-      {{ text_field(item.active) }}
-
-      {{ optional_text_field(
-        item.updated_at|format_datetime_short if item.updated_at,
-        default='Geen'
-      ) }}
-
-      {{ optional_text_field(item.created_by_name, default='Geen') }}
-
-  {% endcall %}
-
-  <h2 class="heading-medium">Brieven</h2>
+  <h2 class="govuk-heading-m">Brieven</h2>
 
   <p class="govuk-body">
     Elke organisatie kiest haar printleverancier zelf, in haar instellingen. Zonder keuze gaan brieven naar Pingen.
   </p>
 
-  {% call(item, row_number) list_table(
-      letter_providers,
-      caption="Printleveranciers",
-      caption_visible=False,
-      empty_message='Geen printleveranciers',
-      field_headings=['Provider', 'Actief', 'Laatst bijgewerkt', 'Bijgewerkt door'],
-      field_headings_visible=True
-  ) %}
+  {% if letter_providers %}
+    {% set table_headers = [
+        { "text": "Provider" },
+        { "text": "Actief" },
+        { "text": "Laatst bijgewerkt" },
+        { "text": "Bijgewerkt door" }
+    ] %}
 
-      {{ text_field(item.display_name) }}
+    {% set table_rows = [] %}
+    {% for item in letter_providers %}
+        {% do table_rows.append([
+            {
+                "text": item.display_name
+            },
+            {
+                "text": item.active
+            },
+            {
+                "text": item.updated_at|format_datetime_short if item.updated_at else "Geen"
+            },
+            {
+                "text": item.created_by_name or "Geen"
+            }
+        ]) %}
+    {% endfor %}
 
-      {{ text_field(item.active) }}
-
-      {{ optional_text_field(
-        item.updated_at|format_datetime_short if item.updated_at,
-        default='Geen'
-      ) }}
-
-      {{ optional_text_field(item.created_by_name, default='Geen') }}
-
-  {% endcall %}
+    {{ govukTable({
+        "caption": "Printleveranciers",
+        "captionClasses": "govuk-visually-hidden",
+        "classes": "notify-table notify-table--body-small",
+        "head": table_headers,
+        "rows": table_rows
+    }) }}
+  {% else %}
+    <p class="govuk-body no-data">Geen printleveranciers</p>
+  {% endif %}
 
 {% endblock %}

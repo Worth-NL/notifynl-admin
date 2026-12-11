@@ -1,5 +1,6 @@
 {% extends "content_template.html" %}
 {% from "components/service-link.html" import service_link %}
+{% from "components/govuk-page-header.html" import govuk_page_header %}
 
 {# Used by the content_template.html layout, prefixes the "navigation" accessible name #}
 {% set navigation_label_prefix = 'Using Notify' %}
@@ -10,7 +11,7 @@
 
 {% block content_column_content %}
 
-  <h1 class="heading-large">Send files by email</h1>
+  {{ govuk_page_header('Send files by email') }}
 
   <p class="govuk-body">Notify offers a safe and reliable way to send files by email.</p>
 
@@ -23,7 +24,7 @@
 
   <p class="govuk-body">For added security, you can choose how long the file is available for and ask recipients to confirm their email address before they can download it.</p>
 
-  <h2 class="heading-medium">How to send a file by email</h2>
+  <h2 class="govuk-heading-m">How to send a file by email</h2>
 
 <ol class="govuk-list govuk-list--number">
    <li>Go to the {{ service_link(current_service, 'main.choose_template', 'templates') }} page.</li>
@@ -42,7 +43,7 @@
 
   <p class="govuk-body">Your file must be smaller than 2MB. <a class="govuk-link govuk-link--no-visited-state" href="{{url_for('main.support')}}">Contact the GOV.UK Notify team</a> if you need to send other file types.</p>
 
-  <h2 class="heading-medium">If you use the Notify API</h2>
+  <h2 class="govuk-heading-m">If you use the Notify API</h2>
   <p class="govuk-body">
     Follow the instructions in our
     <a class="govuk-link govuk-link--no-visited-state" href="{{ url_for('main.guidance_api_documentation') }}">API documentation</a>.</p>

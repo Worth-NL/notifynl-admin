@@ -174,11 +174,11 @@ def test_sender_session_is_present_after_selected(
         ".set_sender",
         service_id=service_one["id"],
         template_id=fake_uuid,
-        _data={"sender": "1234"},
+        _data={"sender": str(uuid.UUID(version=4, int=1234))},
     )
 
     with client_request.session_transaction() as session:
-        assert session["sender_id"] == "1234"
+        assert session["sender_id"] == str(uuid.UUID(version=4, int=1234))
 
 
 def test_set_sender_redirects_if_no_reply_to_email_addresses(
@@ -235,7 +235,7 @@ def test_set_sender_redirects_if_one_email_sender(
     )
 
     with client_request.session_transaction() as session:
-        assert session["sender_id"] == "1234"
+        assert session["sender_id"] == str(uuid.UUID(version=4, int=1234))
 
 
 def test_set_sender_redirects_if_one_sms_sender(
@@ -256,7 +256,7 @@ def test_set_sender_redirects_if_one_sms_sender(
     )
 
     with client_request.session_transaction() as session:
-        assert session["sender_id"] == "1234"
+        assert session["sender_id"] == str(uuid.UUID(version=4, int=1234))
 
 
 @pytest.mark.parametrize(
@@ -668,7 +668,7 @@ def test_upload_csv_file_with_errors_shows_check_page_with_errors(
 
     assert "There’s a problem with example.csv" in page.text
     assert "+447700900986" in page.text
-    assert "Missing" in page.text
+    assert "Error: Missing" in page.text
     assert normalize_spaces(page.select_one("input[type=file]")["data-button-text"]) == "Upload your file again"
 
 
@@ -711,14 +711,13 @@ def test_upload_csv_file_with_empty_message_shows_check_page_with_errors(
         "There’s a problem with example.csv You need to check you have content for the empty message in 1 row."
     )
     assert [normalize_spaces(row.text) for row in page.select("tbody tr")] == [
-        "3 No content for this message",
+        "3 Error: No content for this message",
         "+447700900986 no",
     ]
-    assert normalize_spaces(page.select_one(".table-field-index").text) == "3"
-    assert page.select_one(".table-field-index")["rowspan"] == "2"
-    assert normalize_spaces(page.select("tbody tr td")[0].text) == "3"
-    assert normalize_spaces(page.select("tbody tr td")[1].text) == "No content for this message"
-    assert page.select("tbody tr td")[1]["colspan"] == "2"
+    assert normalize_spaces(page.select_one("tbody tr th").text) == "3"
+    assert page.select_one("tbody tr th")["rowspan"] == "2"
+    assert normalize_spaces(page.select("tbody tr td")[0].text) == "Error: No content for this message"
+    assert page.select("tbody tr td")[0]["colspan"] == "2"
 
 
 def test_upload_csv_file_with_very_long_placeholder_shows_check_page_with_errors(
@@ -761,16 +760,15 @@ def test_upload_csv_file_with_very_long_placeholder_shows_check_page_with_errors
         "There’s a problem with example.csv You need to shorten the messages in 2 rows."
     )
     assert [normalize_spaces(row.text) for row in page.select("tbody tr")] == [
-        "2 Message is too long",
+        "2 Error: Message is too long",
         f"+447700900986 {big_placeholder}",
-        "3 Message is too long",
+        "3 Error: Message is too long",
         f"+447700900987 {big_placeholder}",
     ]
-    assert normalize_spaces(page.select_one(".table-field-index").text) == "2"
-    assert page.select_one(".table-field-index")["rowspan"] == "2"
-    assert normalize_spaces(page.select("tbody tr td")[0].text) == "2"
-    assert normalize_spaces(page.select("tbody tr td")[1].text) == "Message is too long"
-    assert page.select("tbody tr td")[1]["colspan"] == "2"
+    assert normalize_spaces(page.select_one("tbody tr th").text) == "2"
+    assert page.select_one("tbody tr th")["rowspan"] == "2"
+    assert normalize_spaces(page.select("tbody tr td")[0].text) == "Error: Message is too long"
+    assert page.select("tbody tr td")[0]["colspan"] == "2"
 
 
 def test_upload_csv_file_with_bad_postal_address_shows_check_page_with_errors(
@@ -818,21 +816,21 @@ def test_upload_csv_file_with_bad_postal_address_shows_check_page_with_errors(
         "There’s a problem with example.csv You need to fix 8 addresses."
     )
     assert [normalize_spaces(row.text) for row in page.select("tbody tr")] == [
-        "2 The first 2 lines of the address must both include at least one alphanumeric character",
+        "2 Error: The first 2 lines of the address must both include at least one alphanumeric character",
         "..????? 123 Example St. SW1A 1AA",
-        "3 The first 2 lines of the address must both include at least one alphanumeric character",
+        "3 Error: The first 2 lines of the address must both include at least one alphanumeric character",
         "Firstname Lastname ..???? SW1A 1AA",
-        "5 Last line of the address must be a real UK postcode",
+        "5 Error: Last line of the address must be a real UK postcode",
         "Firstname Lastname 123 Example St. SW!A !AA",
-        "6 You do not have permission to send letters to other countries",
+        "6 Error: You do not have permission to send letters to other countries",
         "Firstname Lastname 123 Example St. France",
-        "7 Address must be at least 3 lines long",
+        "7 Error: Address must be at least 3 lines long",
         "123 Example St. SW!A !AA",
-        "8 Address must be no more than 7 lines long",
+        "8 Error: Address must be no more than 7 lines long",
         "1 2 3 4 5 6 7 8",
-        '9 Address lines must not start with any of the following characters: @ ( ) = [ ] " \\ / , < > ~',
+        '9 Error: Address lines must not start with any of the following characters: @ ( ) = [ ] " \\ / , < > ~',
         "=Firstname Lastname 123 Example St. SW1A 1AA",
-        "10 This is not a real address",
+        "10 Error: This is not a real address",
         "Firstname Lastname NFA SW1A 1AA",
     ]
 
@@ -874,7 +872,7 @@ def test_upload_csv_file_with_bad_bfpo_postal_address_shows_check_page_with_erro
         "There’s a problem with example.csv You need to fix 1 address."
     )
     assert [normalize_spaces(row.text) for row in page.select("tbody tr")] == [
-        "2 The last line of a BFPO address must not be a country.",
+        "2 Error: The last line of a BFPO address must not be a country.",
         "Firstname Lastname BFPO1234 BF1 1AA USA",
     ]
 
@@ -919,9 +917,9 @@ def test_upload_csv_file_with_international_letters_permission_shows_appropriate
         "There’s a problem with example.csv You need to fix 2 addresses."
     )
     assert [normalize_spaces(row.text) for row in page.select("tbody tr")] == [
-        "4 Last line of the address must be a UK postcode or another country",
+        "4 Error: Last line of the address must be a UK postcode or another country",
         "Firstname Lastname 123 Example St. SW!A !AA",
-        "5 Last line of the address must be a UK postcode or another country",
+        "5 Error: Last line of the address must be a UK postcode or another country",
         "Firstname Lastname 123 Example St. Not France",
     ]
 
@@ -1114,8 +1112,8 @@ def test_upload_csv_file_limits_number_of_columns_displayed_when_error(
     assert "We found more than one column called ‘phone number’" in normalize_spaces(
         page.select_one(".banner-dangerous").text
     )
-    assert len(page.select("table th.table-field-heading")) == 512
-    assert len(page.select("table td")) == 1_024  # 512 × 2 rows of data
+    assert len(page.select(".govuk-table__head .govuk-table__header")) == 513  # 512 + visually-hidden 'Row in file'
+    assert len(page.select(".govuk-table__cell")) == 1_024  # 512 × 2 rows of data (roe header has a different class)
 
 
 def test_upload_csv_invalid_extension(
@@ -1250,10 +1248,10 @@ def test_upload_valid_csv_shows_preview_and_table(
     assert page.select_one(".sms-message-recipient").text.strip() == expected_recipient
     assert page.select_one(".sms-message-wrapper").text.strip() == expected_message
 
-    assert page.select_one("th.table-field").text.strip() == "2"
+    assert page.select_one(".govuk-table__body .govuk-table__header").text.strip() == "2"
 
     if expected_link_in_first_row:
-        assert page.select_one("th.table-field a")["href"] == url_for(
+        assert page.select_one(".govuk-table__body .govuk-table__header a")["href"] == url_for(
             "main.check_messages",
             service_id=SERVICE_ONE_ID,
             template_id=fake_uuid,
@@ -1262,46 +1260,40 @@ def test_upload_valid_csv_shows_preview_and_table(
             original_file_name="example.csv",
         )
     else:
-        assert not page.select_one("th.table-field").select_one("a")
+        assert not page.select_one(".govuk-table__cell").select_one("a")
 
     for row_index, row in enumerate(
         [
             (
-                '<td class="table-field-left-aligned"> <div class=""> 07700900001 </div> </td>',
-                '<td class="table-field-left-aligned"> <div class=""> A </div> </td>',
+                '<td class="govuk-table__cell"> 07700900001 </td>',
+                '<td class="govuk-table__cell"> A </td>',
                 (
-                    '<td class="table-field-left-aligned"> '
-                    '<div class="table-field-status-default"> '
+                    '<td class="govuk-table__cell govuk-table__cell--default"> '
                     "<ul> "
                     "<li>foo</li> <li>foo</li> <li>foo</li> "
                     "</ul> "
-                    "</div> "
                     "</td>"
                 ),
             ),
             (
-                '<td class="table-field-left-aligned"> <div class=""> 07700900002 </div> </td>',
-                '<td class="table-field-left-aligned"> <div class=""> B </div> </td>',
+                '<td class="govuk-table__cell"> 07700900002 </td>',
+                '<td class="govuk-table__cell"> B </td>',
                 (
-                    '<td class="table-field-left-aligned"> '
-                    '<div class="table-field-status-default"> '
+                    '<td class="govuk-table__cell govuk-table__cell--default"> '
                     "<ul> "
                     "<li>foo</li> <li>foo</li> <li>foo</li> "
                     "</ul> "
-                    "</div> "
                     "</td>"
                 ),
             ),
             (
-                '<td class="table-field-left-aligned"> <div class=""> 07700900003 </div> </td>',
-                '<td class="table-field-left-aligned"> <div class=""> C </div> </td>',
+                '<td class="govuk-table__cell"> 07700900003 </td>',
+                '<td class="govuk-table__cell"> C </td>',
                 (
-                    '<td class="table-field-left-aligned"> '
-                    '<div class="table-field-status-default"> '
+                    '<td class="govuk-table__cell govuk-table__cell--default"> '
                     "<ul> "
                     "<li>foo</li> <li>foo</li> "
                     "</ul> "
-                    "</div> "
                     "</td>"
                 ),
             ),
@@ -2082,6 +2074,57 @@ def test_link_to_upload_not_offered_when_entering_personalisation(
     # No ‘Upload’ link shown
     assert len(page.select("main a")) == 0
     assert "Upload" not in page.select_one("main").text
+
+
+@pytest.mark.parametrize(
+    "template_content",
+    (
+        pytest.param("Hello ((Under 18??You are a child))"),
+        pytest.param(
+            "Hello ((Under 18))",
+            marks=pytest.mark.xfail(raises=AssertionError),
+        ),
+    ),
+)
+def test_send_one_off_step_shows_radios_for_conditional(
+    client_request,
+    fake_uuid,
+    template_content,
+    mocker,
+):
+    mocker.patch(
+        "app.service_api_client.get_service_template",
+        return_value={
+            "data": template_json(
+                id_=fake_uuid, service_id=SERVICE_ONE_ID, name="Two week reminder", content=template_content
+            )
+        },
+    )
+
+    with client_request.session_transaction() as session:
+        session["recipient"] = "07900900900"
+        session["placeholders"] = {"phone number": "07900900900"}
+
+    page = client_request.get(
+        "main.send_one_off_step",
+        service_id=SERVICE_ONE_ID,
+        template_id=fake_uuid,
+        step_index=1,
+    )
+
+    assert not page.select("input[type=text]")
+    assert "govuk-radios--inline" in page.select_one(".govuk-radios")["class"]
+    assert normalize_spaces(page.select_one("#placeholder_value legend").text) == "Under 18"
+    assert [
+        (
+            radio["value"],
+            normalize_spaces(page.select_one(f"label[for={radio['id']}]").text),
+        )
+        for radio in page.select("input[type=radio][name=placeholder_value]")
+    ] == [
+        ("yes", "Yes"),
+        ("no", "No"),
+    ]
 
 
 @pytest.mark.parametrize(
@@ -3195,6 +3238,44 @@ def test_upload_csvfile_with_sms_to_landline_validates(
     assert mock_recipients.call_args[1]["allow_sms_to_uk_landline"] == should_allow_sms_to_uk_landline
 
 
+@pytest.mark.parametrize("block_ofcom_protected_blocks", [True, False])
+def test_upload_csvfile_with_block_ofcom_protected_blocks_validates(
+    client_request,
+    mock_get_service_template,
+    mock_s3_set_metadata,
+    mock_s3_get_metadata,
+    mock_s3_upload,
+    mock_has_permissions,
+    mock_get_users_by_service,
+    mock_get_service_statistics,
+    mock_get_job_doesnt_exist,
+    mock_get_jobs,
+    fake_uuid,
+    block_ofcom_protected_blocks,
+    service_one,
+    mocker,
+):
+    if block_ofcom_protected_blocks:
+        service_one["permissions"] += ("sms", "block_ofcom_protected_block")
+    mocker.patch("app.service_api_client.get_service", return_value={"data": service_one})
+
+    mocker.patch("app.main.views.send.s3download", return_value="")
+    mock_recipients = mocker.patch(
+        "app.main.views.send.RecipientCSV",
+        return_value=RecipientCSV("", template=SMSPreviewTemplate({"content": "foo", "template_type": "sms"})),
+    )
+
+    client_request.post(
+        "main.send_messages",
+        service_id=fake_uuid,
+        template_id=fake_uuid,
+        _data={"file": (BytesIO(b""), "example.csv")},
+        _content_type="multipart/form-data",
+        _follow_redirects=True,
+    )
+    assert mock_recipients.call_args[1]["block_ofcom_protected_blocks"] == block_ofcom_protected_blocks
+
+
 def test_job_from_contact_list_knows_where_its_come_from(
     client_request,
     service_one,
@@ -3933,7 +4014,7 @@ def test_check_messages_shows_trial_mode_error_for_letters(
     assert len(page.select(".letter img")) == 3
 
     if number_of_rows > 1:
-        assert page.select_one("th.table-field a").text == "3"
+        assert page.select_one(".govuk-table__body .govuk-table__header a").text == "3"
 
 
 @pytest.mark.parametrize("number_of_rows", [1, 11])
@@ -4019,7 +4100,7 @@ def test_check_messages_shows_data_errors_before_trial_mode_errors_for_letters(
     assert normalize_spaces(page.select_one(".banner-dangerous").text) == (
         "There’s a problem with example.csv You need to fix 2 addresses."
     )
-    assert not page.select(".table-field-index a")
+    assert not page.select(".govuk-table__body .govuk-table__header a")
 
 
 @pytest.mark.parametrize(

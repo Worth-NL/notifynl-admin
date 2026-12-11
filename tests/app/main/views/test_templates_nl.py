@@ -286,7 +286,7 @@ def test_attach_files_button_letter_translation(
         (
             None,
             "Bestanden bijvoegen",
-            "Geen bestanden toegevoegd",
+            "Geen bestanden bijgevoegd",
         ),
         (
             [
@@ -298,7 +298,7 @@ def test_attach_files_button_letter_translation(
                 }
             ],
             "Bestanden beheren",
-            "1 bestand toegevoegd",
+            "1 bestand bijgevoegd",
         ),
         (
             [
@@ -316,7 +316,7 @@ def test_attach_files_button_letter_translation(
                 },
             ],
             "Bestanden beheren",
-            "2 bestanden toegevoegd",
+            "2 bestanden bijgevoegd",
         ),
     ),
 )

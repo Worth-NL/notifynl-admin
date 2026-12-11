@@ -1,6 +1,7 @@
 {% extends "content_template.html" %}
 
 {% from "components/service-link.html" import service_link %}
+{% from "components/govuk-page-header.html" import govuk_page_header %}
 
 {# Used by the content_template.html layout, prefixes the "navigation" accessible name #}
 {% set navigation_label_prefix = 'Notify gebruiken' %}
@@ -11,7 +12,7 @@
 
 {% block content_column_content %}
 
-  <h1 class="heading-large">Afzender-ID voor sms-berichten</h1>
+  {{ govuk_page_header('Afzender-ID voor sms-berichten') }}
 
   <p class="govuk-body">De afzender-ID van een sms-bericht vertelt uw gebruikers van wie het bericht afkomstig is.</p>
 

@@ -1,6 +1,7 @@
 {% extends "content_template.html" %}
 
 {% from "components/service-link.html" import service_link %}
+{% from "components/govuk-page-header.html" import govuk_page_header %}
 
 {# Used by the content_template.html layout, prefixes the "navigation" accessible name #}
 {% set navigation_label_prefix = 'Notify gebruiken' %}
@@ -11,7 +12,7 @@
 
 {% block content_column_content %}
 
-  <h1 class="heading-large">Links en URL’s</h1>
+  {{ govuk_page_header("Links en URL’s") }}
 
   <p class="govuk-body">Om een link toe te voegen aan een bericht, schrijf de volledige URL. Bijvoorbeeld:</p>
 
@@ -33,7 +34,7 @@
     <li>u geen controle meer heeft over waar de link heen verwijst</li>
   </ul>
 
-  <h2 class="heading-medium" id="link-text-in-emails">Linktekst in e-mails</h2>
+  <h2 class="govuk-heading-m" id="link-text-in-emails">Linktekst in e-mails</h2>
 
   <p class="govuk-body">Bij het schrijven van een e-mail kunt u tekst omzetten in een link in plaats van het volledige webadres te tonen.</p>
 
@@ -50,7 +51,7 @@
 
   <p class="govuk-body">Gebruik nooit ‘klik hier’, ‘klik link’, ‘deze link’ of ‘meer’, want deze zinnen zijn onduidelijk buiten de context.</p>
 
-  <h3 class="heading-small">Hoe voegt u linktekst toe aan een e-mail</h3>
+  <h3 class="govuk-heading-s">Hoe voegt u linktekst toe aan een e-mail</h3>
   <p class="govuk-body">NotifyNL gebruikt Markdown om linktekst op te maken.</p>
   <p class="govuk-body">Om tekst om te zetten in een link, gebruikt u vierkante haken om de linktekst en ronde haken om de URL. Zorg dat er geen spaties tussen de haken staan, anders werkt de link niet. Bijvoorbeeld:</p>
 

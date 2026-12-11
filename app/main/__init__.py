@@ -53,8 +53,8 @@ from app.main.views_nl import (  # noqa
     your_account,
     your_services,
 )
-from app.main.views_nl.organisations import branding, index, letter_provider  # noqa
-from app.main.views_nl.service_settings import branding, index  # noqa
+from app.main.views_nl.organisations import branding, index as organisation_index, letter_provider  # noqa
+from app.main.views_nl.service_settings import branding, index as service_settings_index  # noqa
 
 
 def make_session_permanent():

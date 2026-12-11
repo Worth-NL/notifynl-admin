@@ -1,6 +1,7 @@
 {% extends "content_template.html" %}
 
 {% from "components/service-link.html" import service_link %}
+{% from "components/govuk-page-header.html" import govuk_page_header %}
 
 {# Used by the content_template.html layout, prefixes the "navigation" accessible name #}
 {% set navigation_label_prefix = 'Notify gebruiken' %}
@@ -10,7 +11,7 @@
 {% endblock %}
 
 {% block content_column_content %}
-  <h1 class="heading-large">E-mails en brieven opmaken</h1>
+  {{ govuk_page_header('E-mails en brieven opmaken') }}
 
 <p class="govuk-body">NotifyNL gebruikt Markdown om inhoud op te maken.</p>
 <p class="govuk-body">U ziet de opmaakinstructies terwijl u een sjabloon bewerkt:</p>
@@ -21,7 +22,7 @@
     <li>Scroll naar beneden om een handleiding van de beschikbare Markdown te zien.</li>
   </ol>
 
-<h2 class="heading-medium">Opmaakopties</h2>
+<h2 class="govuk-heading-m">Opmaakopties</h2>
  <p class="govuk-body">E-mailsjablonen kunnen bevatten:</p>
   <ul class="govuk-list govuk-list--bullet">
     <li><a class="govuk-link govuk-link--no-visited-state" href="#bullets">opsommingstekens</a></li>
@@ -41,11 +42,11 @@
 
 <p class="govuk-body">U kunt geen vet, cursief, onderstreept tekst, verschillende <a class="govuk-link govuk-link--no-visited-state" href="{{ url_for('main.guidance_fonts_typefaces') }}">lettertypen of lettertypes</a> gebruiken. Dit maakt het voor mensen moeilijker om te lezen wat u geschreven heeft.</p>
 
-<h2 class="heading-medium">Handleiding</h2>
+<h2 class="govuk-heading-m">Handleiding</h2>
 
 {% include "partials/templates/guidance-bullet-points.html" %}
 
-<h3 class="heading-small" id="headings-and-subheadings">Koppen</h3>
+<h3 class="govuk-heading-s" id="headings-and-subheadings">Koppen</h3>
 <p class="govuk-body">Gebruik een kop om ontvangers te vertellen waar uw e-mail of brief over gaat.</p>
 <p class="govuk-body">Gebruik in e-mails subkoppen om de rest van uw inhoud op te delen. Uw eerste subkop moet na een kop komen.</p>
 <p class="govuk-body">Gebruik in brieven koppen om de rest van uw inhoud op te delen.</p>
@@ -60,7 +61,7 @@
 <pre class="formatting-example"><code class="lang-md">## Dit is een subkop
 </code></pre>
 
-<h3 class="heading-small" id="horizontal-lines">Horizontale lijnen</h3>
+<h3 class="govuk-heading-s" id="horizontal-lines">Horizontale lijnen</h3>
 <p class="govuk-body">Gebruik een horizontale lijn om verschillende secties in een e-mailsjabloon te maken.</p>
 <p class="govuk-body">Om een horizontale lijn tussen 2 alinea’s toe te voegen, gebruik 3 streepjes. Laat één lege regelruimte na de eerste alinea. Bijvoorbeeld:</p>
 
@@ -70,7 +71,7 @@
 Tweede alinea
 </code></pre>
 
-<h3 class="heading-small" id="inset-text">Ingesprongen tekst</h3>
+<h3 class="govuk-heading-s" id="inset-text">Ingesprongen tekst</h3>
 <p class="govuk-body">Gebruik ingesprongen tekst om een tekstblok te onderscheiden van de omliggende inhoud, bijvoorbeeld voor:</p>
 
 <ul class="govuk-list govuk-list--bullet">
@@ -84,7 +85,7 @@ Tweede alinea
 </code></pre>
 
 <p class="govuk-body">Gebruik ingesprongen tekst spaarzaam – het is minder effectief als het te vaak wordt gebruikt.</p>
-<h3 class="heading-small" id="numbered-steps">Genummerde stappen</h3>
+<h3 class="govuk-heading-s" id="numbered-steps">Genummerde stappen</h3>
 <p class="govuk-body">Gebruik genummerde stappen in plaats van opsommingstekens om een gebruiker door een proces te leiden, of wanneer de volgorde van de lijst belangrijk is.</p>
 <p class="govuk-body">U heeft geen inleidende regel nodig voor een genummerde lijst.</p>
 <p class="govuk-body">Kopieer dit voorbeeld om genummerde stappen toe te voegen:</p>
@@ -97,7 +98,7 @@ Tweede alinea
 
 <p class="govuk-body">Voor subitems voegt u een inspringing toe van 2 spaties vóór het nummer.</p>
 
-<h3 class="heading-small" id="page-breaks">Paginabreuken</h3>
+<h3 class="govuk-heading-s" id="page-breaks">Paginabreuken</h3>
 <p class="govuk-body">Gebruik 3 sterren om een paginabreak in een brievensjabloon in te voegen. Bijvoorbeeld:</p>
 
 <pre class="formatting-example"><code class="lang-md">Inhoud op pagina 1

@@ -1,5 +1,6 @@
 {% extends "content_template.html" %}
 {% from "components/service-link.html" import service_link %}
+{% from "components/govuk-page-header.html" import govuk_page_header %}
 
 {# Used by the content_template.html layout, prefixes the "navigation" accessible name #}
 {% set navigation_label_prefix = 'Notify gebruiken' %}
@@ -10,7 +11,7 @@
 
 {% block content_column_content %}
 
-  <h1 class="heading-large">Aanmeldmethode</h1>
+  {{ govuk_page_header('Aanmeldmethode') }}
 
   <p class="govuk-body">Als u zich aanmeldt bij Notify, moet u het volgende invoeren:</p>
 
@@ -30,7 +31,7 @@
   </ul>
 
 
-  <h2 class="heading-medium">Hoe u de aanmeldmethode voor uw team wijzigt</h2>
+  <h2 class="govuk-heading-m">Hoe u de aanmeldmethode voor uw team wijzigt</h2>
 
   <ol class="govuk-list govuk-list--number">
     <li>Ga naar de {{ service_link(current_service, 'main.service_settings', 'Instellingen') }} pagina.</li>

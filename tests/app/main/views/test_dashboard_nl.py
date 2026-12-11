@@ -303,7 +303,7 @@ def test_usage_json_monthly_breakdown_shows_months_so_far(
     with now:
         usage, _ = _get_usage_partials(client_request)
 
-    assert len(usage.select_one("table").select("tr.table-row")) == expected_number_of_months
+    assert len(usage.select_one("table").select("tbody tr.govuk-table__row")) == expected_number_of_months
 
 
 @freeze_time("2012-03-31 12:12:12")
@@ -318,7 +318,7 @@ def test_usage_json_monthly_breakdown(
 
     usage, _ = _get_usage_partials(client_request)
 
-    row_for_feb = usage.select_one("table").select("tr.table-row")[10]
+    row_for_feb = usage.select_one("table").select("tbody tr.govuk-table__row")[10]
     assert [normalize_spaces(item.text) for item in row_for_feb.select(r"li.govuk-\!-font-tabular-numbers")] == [
         "1,234 SMS-berichten",
         "1,234 SMS-berichten",
@@ -407,4 +407,4 @@ def test_usage_json_shows_when_the_current_year_was_last_updated(
 
     _, updated_at_partial = _get_usage_partials(client_request, **({"year": year} if year else {}))
 
-    assert normalize_spaces(updated_at_partial.select_one("p.heading-aside").text) == expected_text
+    assert normalize_spaces(updated_at_partial.select_one("p.govuk-heading__aside").text) == expected_text

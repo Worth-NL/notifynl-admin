@@ -664,6 +664,50 @@ def test_dashboard_shows_no_unsubscribe_requests_statistics_when_there_are_no_un
     assert not page.select("#total-unsubscribe-requests")
 
 
+def test_live_dashboard_page_uses_live_updates_url(
+    client_request,
+    mock_get_service_templates,
+    mock_get_jobs,
+    mock_get_scheduled_job_stats,
+    mock_get_service_statistics,
+    mock_get_returned_letter_statistics_with_no_returned_letters,
+    mock_get_template_statistics,
+    mock_get_unsubscribe_requests_statistics,
+    mock_get_annual_usage_for_service,
+    mock_get_free_sms_fragment_limit,
+    mock_get_inbound_sms_summary,
+):
+    page = client_request.get("main.service_dashboard_live", service_id=SERVICE_ONE_ID)
+
+    assert page.select_one("[data-resource]")["data-resource"] == url_for(
+        "json_updates.service_dashboard_live_updates", service_id=SERVICE_ONE_ID
+    )
+
+
+def test_live_dashboard_updates_use_live_template_statistics(
+    client_request,
+    mocker,
+    mock_get_service_templates,
+    mock_has_no_jobs,
+    mock_get_service_statistics,
+    mock_get_unsubscribe_requests_statistics,
+    mock_get_annual_usage_for_service,
+    mock_get_free_sms_fragment_limit,
+    mock_get_inbound_sms_summary,
+    mock_get_returned_letter_statistics_with_no_returned_letters,
+):
+    mock_live_stats = mocker.patch(
+        "app.template_statistics_client.get_template_statistics_for_service_live",
+        return_value=copy.deepcopy(stub_template_stats),
+    )
+    mock_stats = mocker.patch("app.template_statistics_client.get_template_statistics_for_service")
+
+    client_request.get_response("json_updates.service_dashboard_live_updates", service_id=SERVICE_ONE_ID)
+
+    mock_live_stats.assert_called_once_with(SERVICE_ONE_ID, limit_days=7)
+    assert not mock_stats.called
+
+
 def test_should_show_recent_templates_on_dashboard(
     client_request,
     mocker,
@@ -831,7 +875,7 @@ def test_monthly_shows_letters_in_breakdown(
 ):
     page = client_request.get("main.monthly", service_id=service_one["id"])
 
-    columns = page.select(".table-field-left-aligned .big-number-label")
+    columns = page.select(".govuk-table__cell .big-number-label")
 
     assert normalize_spaces(columns[0].text) == "emails"
     assert normalize_spaces(columns[1].text) == "text messages"
@@ -869,7 +913,8 @@ def test_monthly_has_equal_length_tables(
 ):
     page = client_request.get("main.monthly", service_id=service_one["id"])
 
-    assert page.select_one(".table-field-headings th").get("width") == "25%"
+    assert "govuk-table__cell--width-25" in page.select_one(".govuk-table__cell")["class"]
+    assert "govuk-table__header--width-25" in page.select_one(".govuk-table__header")["class"]
 
 
 @freeze_time("2016-01-01 11:09:00.061258")
@@ -1215,7 +1260,7 @@ def test_usage_page_monthly_breakdown_shows_months_so_far(
 ):
     with now:
         page = client_request.get("main.usage", service_id=SERVICE_ONE_ID)
-        rows = page.select_one("table").select("tr.table-row")
+        rows = page.select_one("table").select("tbody .govuk-table__row")
         assert len(rows) == expected_number_of_months
 
 
@@ -1228,7 +1273,7 @@ def test_usage_page_letter_breakdown_ordered_by_postage_and_rate(
     mock_get_free_sms_fragment_limit,
 ):
     page = client_request.get("main.usage", service_id=SERVICE_ONE_ID)
-    row_for_feb = page.select_one("table").select("tr.table-row")[10]
+    row_for_feb = page.select_one("table").select("tbody .govuk-table__row")[10]
     postage_details = row_for_feb.select(r"li.govuk-\!-font-tabular-numbers")
 
     assert normalize_spaces(postage_details[3].text) == "5 first class letters at 33p"

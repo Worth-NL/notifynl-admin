@@ -53,7 +53,7 @@
           <div class="govuk-grid-column-three-quarters">
             <h2 class="user-list-item-heading" title="{{ user.email_address }}">
               {%- if user.name -%}
-                <span class="heading-small live-search-relevant">
+                <span class="govuk-!-font-weight-bold live-search-relevant">
                   {% if current_user.platform_admin and not user.is_invited_user %}
                     <a class="govuk-link govuk-link--text-colour" href="{{ url_for('main.user_information', user_id=user.id) }}">
                       {{ user.name }}
@@ -95,10 +95,26 @@
                 {% endif%}
               </p>
             {% endif %}
+
+            {% if not user.logged_in_at %}
+              {% set last_logged_in_description = 'this person has never signed in' %}
+            {% else %}
+              {%- set last_logged_in_description -%}
+                last signed in
+                <time data-notify-module="update-relative-time" datetime="{{ user.logged_in_at }}">
+                  {{ user.logged_in_at|format_delta }}
+                </time>
+              {%- endset -%}
+            {% endif %}
+
             {% if current_service.has_permission('email_auth') %}
               <p class="govuk-body tick-cross__hint">
                 Signs in with
-                {{ user.auth_type | format_auth_type(with_indefinite_article=True) }}
+                {{ user.auth_type | format_auth_type(with_indefinite_article=True) }} ({{last_logged_in_description}})
+              </p>
+            {% else %}
+              <p class="govuk-body tick-cross__hint">
+                {{ last_logged_in_description|capitalize }}
               </p>
             {% endif %}
             </div>

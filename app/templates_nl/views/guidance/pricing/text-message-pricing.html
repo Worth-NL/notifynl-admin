@@ -1,8 +1,9 @@
 {% extends "content_template.html" %}
 {% from "components/content-metadata.html" import content_metadata %}
-{% from "components/table.html" import mapping_table, row, text_field, field %}
 {% from "components/live-search.html" import live_search %}
 {% from "govuk_frontend_jinja/components/details/macro.html" import govukDetails %}
+{% from "components/govuk-page-header.html" import govuk_page_header %}
+{% from "govuk_frontend_jinja/components/table/macro.html" import govukTable %}
 
 {# Wordt gebruikt door de content_template.html-layout, prefix voor de toegankelijke naam van de "navigation" #}
 {% set navigation_label_prefix = 'Prijsinformatie' %}
@@ -13,7 +14,7 @@
 
 {% block content_column_content %}
 
-  <h1 class="heading-large">Prijzen voor sms-berichten</h1>
+  {{ govuk_page_header('Prijzen voor sms-berichten') }}
 
     {{ content_metadata(
       data={
@@ -24,7 +25,7 @@
       }
     ) }}
 
-  <h2 class="heading-medium" id="how-text-message-pricing-works">Hoe de prijzen voor sms-berichten werken</h2>
+  <h2 class="govuk-heading-m" id="how-text-message-pricing-works">Hoe de prijzen voor sms-berichten werken</h2>
 
   <p class="govuk-body">U kunt meer berichten gebruiken, of meer betalen per bericht, als u:</p>
   <ul class="govuk-list govuk-list--bullet">
@@ -36,17 +37,12 @@
 
   <p class="govuk-body">Het ontvangen van <a class="govuk-link govuk-link--no-visited-state" href="{{ url_for('main.guidance_receive_text_messages') }}">sms-berichten kost u niets</a>.</p>
 
-  <h3 class="heading-small" id="long-text-messages">Lange sms-berichten</h3>
+  <h3 class="govuk-heading-s" id="long-text-messages">Lange sms-berichten</h3>
   <p class="govuk-body">Als een sms-bericht langer is dan 160 tekens (inclusief spaties), telt dit als meer dan één bericht.</p>
 
   <div class="bottom-gutter-3-2">
-    {% call mapping_table(
-      caption='Prijzen voor sms-berichten',
-      field_headings=['Lengte bericht', 'Kosten'],
-      field_headings_visible=True,
-      caption_visible=False
-    ) %}
-      {% for message_length, charge in [
+    {% set pricing_table_1_rows = [] %}
+    {% for message_length, charge in [
         ('Tot 160 tekens', '1 sms-bericht'),
         ('Tot 306 tekens', '2 sms-berichten'),
         ('Tot 459 tekens', '3 sms-berichten'),
@@ -54,15 +50,19 @@
         ('Tot 765 tekens', '5 sms-berichten'),
         ('Tot 918 tekens', '6 sms-berichten'),
       ] %}
-        {% call row() %}
-          {{ text_field(message_length) }}
-          {{ text_field(charge) }}
-        {% endcall %}
-      {% endfor %}
-    {% endcall %}
+      {% do pricing_table_1_rows.append([{ "text": message_length }, { "text": charge }]) %}
+    {% endfor %}
+
+    {{ govukTable({
+      "caption": "Prijzen voor sms-berichten",
+      "captionClasses": "govuk-visually-hidden",
+      "classes": "notify-table notify-table--body-small",
+      "head": [{ "text": "Lengte bericht" }, { "text": "Kosten" }],
+      "rows": pricing_table_1_rows
+    }) }}
   </div>
 
-  <h3 class="heading-small" id="symbols">Tekens en symbolen</h3>
+  <h3 class="govuk-heading-s" id="symbols">Tekens en symbolen</h3>
 
   <p class="govuk-body">
     De volgende tekens en symbolen tellen elk als 2 tekens:<br />
@@ -71,19 +71,14 @@
 
   <p class="govuk-body">Het gebruik hiervan kan de kosten voor sms-berichten verhogen.</p>
 
-  <h3 class="heading-small" id="accents">Accenten en geaccentueerde tekens</h3>
+  <h3 class="govuk-heading-s" id="accents">Accenten en geaccentueerde tekens</h3>
   <p class="govuk-body">Sommige talen, zoals het Frans en het Fries, gebruiken geaccentueerde tekens.</p>
   <p class="govuk-body">De volgende geaccentueerde tekens beïnvloeden de kosten voor sms-berichten niet: Ä, É, Ö, Ü, à, ä, é, è, ì, ò, ö, ù, ü.</p>
   <p class="govuk-body">Het gebruik van andere geaccentueerde tekens kan de kosten voor sms-berichten verhogen.</p>
   {% set accentedChars %}
     <div class="bottom-gutter-3-2">
-      {% call mapping_table(
-        caption='Geaccentueerde tekens die invloed hebben op sms-kosten',
-        field_headings=['Teken', 'Omschrijving'],
-        field_headings_visible=True,
-        caption_visible=False
-      ) %}
-        {% for letter, description in [
+      {% set pricing_table_2_rows = [] %}
+    {% for letter, description in [
                 ('Â', 'Hoofdletter A met dakje'),
                 ('Á', 'Hoofdletter A met accent aigu'),
                 ('À', 'Hoofdletter A met accent grave'),
@@ -128,12 +123,16 @@
                 ('ỳ', 'Kleine letter y met accent grave'),
                 ('ÿ', 'Kleine letter y met trema'),
               ] %}
-          {% call row() %}
-            {{ text_field(letter) }}
-            {{ text_field(description) }}
-          {% endcall %}
-        {% endfor %}
-      {% endcall %}
+      {% do pricing_table_2_rows.append([{ "text": letter }, { "text": description }]) %}
+    {% endfor %}
+
+    {{ govukTable({
+      "caption": "Geaccentueerde tekens die invloed hebben op sms-kosten",
+      "captionClasses": "govuk-visually-hidden",
+      "classes": "notify-table notify-table--body-small",
+      "head": [{ "text": "Teken" }, { "text": "Omschrijving" }],
+      "rows": pricing_table_2_rows
+    }) }}
     </div>
   {% endset %}
   {{ govukDetails({
@@ -142,28 +141,27 @@
   }) }}
 
   <div class="bottom-gutter-3-2">
-    {% call mapping_table(
-      caption='Prijzen voor sms-berichten met geaccentueerde tekens die de kosten verhogen',
-      field_headings=['Lengte bericht', 'Kosten'],
-      field_headings_visible=True,
-      caption_visible=False
-    ) %}
-      {% for message_length, charge in [
+    {% set pricing_table_3_rows = [] %}
+    {% for message_length, charge in [
         ('Tot 70 tekens', '1 sms-bericht'),
         ('Tot 134 tekens', '2 sms-berichten'),
         ('Tot 201 tekens', '3 sms-berichten'),
         ('Tot 268 tekens', '4 sms-berichten'),
         ('Elke volgende 67 tekens', '1 extra sms-bericht'),
       ] %}
-        {% call row() %}
-          {{ text_field(message_length) }}
-          {{ text_field(charge) }}
-        {% endcall %}
-      {% endfor %}
-    {% endcall %}
+      {% do pricing_table_3_rows.append([{ "text": message_length }, { "text": charge }]) %}
+    {% endfor %}
+
+    {{ govukTable({
+      "caption": "Prijzen voor sms-berichten met geaccentueerde tekens die de kosten verhogen",
+      "captionClasses": "govuk-visually-hidden",
+      "classes": "notify-table notify-table--body-small",
+      "head": [{ "text": "Lengte bericht" }, { "text": "Kosten" }],
+      "rows": pricing_table_3_rows
+    }) }}
   </div>
 
-  {# <h3 class="heading-small" id="international-numbers">Sms-berichten naar internationale nummers sturen</h3>
+  {# <h3 class="govuk-heading-s" id="international-numbers">Sms-berichten naar internationale nummers sturen</h3>
   <p class="govuk-body">Het kan meer kosten om sms-berichten naar internationale nummers te sturen dan naar lokale, afhankelijk van het land.</p>
   {% set smsIntRates %}
     {{ live_search(target_selector='#international-pricing .table-row', show=True, form=_search_form, label='Zoeken op landnaam of code') }}

@@ -43,6 +43,17 @@
 
     {% include 'views/manage-users/permissions.html' %}
 
+    <h2 class="govuk-heading-s">Laatst ingelogd</h2>
+      {% if not user.logged_in_at %}
+      <p class="hint">Deze persoon heeft nog nooit ingelogd</p>
+      {% else %}
+      <p class="govuk-body">
+        <time data-notify-module="update-relative-time" datetime="{{ user.logged_in_at }}">
+          {{ user.logged_in_at|format_delta|capitalize }}
+        </time>
+      </p>
+      {% endif %}
+
     {{ page_footer(
       'Opslaan',
       delete_link=url_for('main.edit_user_permissions', service_id=current_service.id, user_id=user.id, delete='yes'),

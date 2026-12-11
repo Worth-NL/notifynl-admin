@@ -1,5 +1,6 @@
 {% from "components/content-metadata.html" import content_metadata %}
 {% extends "content_template.html" %}
+{% from "components/govuk-page-header.html" import govuk_page_header %}
 
 {# Used by the content_template.html layout, prefixes the "navigation" accessible name #}
 {% set navigation_label_prefix = 'Over Notify' %}
@@ -10,7 +11,7 @@
 
 {% block content_column_content %}
 
-  <h1 class="heading-large">Gebruiksvoorwaarden</h1>
+  {{ govuk_page_header('Gebruiksvoorwaarden') }}
 
   {{ content_metadata(
     data={
@@ -31,7 +32,7 @@
     U moet zich aan deze voorwaarden houden. Als u dat niet doet, stoppen wij met het verzenden van uw berichten.
   </p>
 
-  <h2 class="heading-medium" id="before-using-notify">Voordat u Notify gebruikt</h2>
+  <h2 class="govuk-heading-m" id="before-using-notify">Voordat u Notify gebruikt</h2>
 
   <p class="govuk-body">Zorg dat NotifyNL aan de normen van uw organisatie voldoet voor:</p>
 
@@ -52,7 +53,7 @@
     Om u hierbij te helpen, hebben wij details gepubliceerd over <a class="govuk-link govuk-link--no-visited-state" href="{{ url_for('main.guidance_security') }}">Notify’s benadering van beveiliging</a>.
   </p>
 
-  <h2 class="heading-medium" id="when-using-notify">Bij het gebruik van Notify</h2>
+  <h2 class="govuk-heading-m" id="when-using-notify">Bij het gebruik van Notify</h2>
 
   <ol class="govuk-list govuk-list--number">
     <li>Meld beveiligingsincidenten onmiddellijk bij <a class="govuk-link govuk-link--no-visited-state" href="mailto:info@notificatie.nl">info@notificatie.nl</a>. Dit omvat vermoedelijke compromittering van inloggegevens van teamleden of authenticatiefactoren, vermoede compromittering van API-sleutels en certificaatwaarschuwingen.</li>
@@ -63,7 +64,7 @@
     <li>Verzend geen berichten met beledigende of aanstootgevende inhoud.</li>
   </ol>
 
-  <h3 class="heading-small" id="signing-in-to-notify">Inloggen bij Notify</h3>
+  <h3 class="govuk-heading-s" id="signing-in-to-notify">Inloggen bij Notify</h3>
 
   <ol class="govuk-list govuk-list--number">
     <li>U moet inloggen op de Notify-website met een werkapparaat dat door de organisatie wordt beheerd. Wij adviseren dat uw apparaat indien mogelijk gebruikmaakt van een beschermende Domain Name System (DNS)-dienst.</li>
@@ -72,7 +73,7 @@
     <li>Verwijder teamleden direct als zij geen toegang meer mogen hebben tot Notify.</li>
   </ol>
 
-  <h3 class="heading-small" id="api-keys">API-sleutels</h3>
+  <h3 class="govuk-heading-s" id="api-keys">API-sleutels</h3>
 
   <p class="govuk-body">Als u <a class="govuk-link govuk-link--no-visited-state" href="{{ url_for('main.guidance_api_documentation') }}">de Notify API gebruikt</a> voor het verzenden van berichten, moet u uw API-sleutels beschermen tegen onbevoegde toegang of openbaarmaking. Dit betekent dat u de sleutels versleuteld moet opslaan en verzenden. U dient uw sleutels ook regelmatig te vernieuwen:</p>
 
@@ -86,7 +87,7 @@
 
   <p class="govuk-body">Wij raden aan om een sleutelbeheer-service van een cloudprovider te gebruiken om uw API-sleutels veilig te bewaren. Meer informatie vindt u in de <a class="govuk-link govuk-link--no-visited-state" href="https://www.ncsc.nl/webapplicaties/ict-beveiligingsrichtlijnen-webapplicaties">NCSC-richtlijnen</a>.</p>
 
-  <h2 class="heading-medium" id="what-notify-will-do">Wat NotifyNL zal doen</h2>
+  <h2 class="govuk-heading-m" id="what-notify-will-do">Wat NotifyNL zal doen</h2>
 
   <ol class="govuk-list govuk-list--number">
     <li>Onze actuele status en details van incidenten tonen op onze <a class="govuk-link govuk-link--no-visited-state" href="https://status.notificatie.nl">statuspagina</a>.</li>
@@ -95,7 +96,7 @@
     <li>U 30 dagen van tevoren per e-mail informeren bij wijzigingen in onze gebruiksvoorwaarden of bezorgdiensten.</li>
   </ol>
 
-  <h2 class="heading-medium" id="leaving-notify">Notify verlaten</h2>
+  <h2 class="govuk-heading-m" id="leaving-notify">Notify verlaten</h2>
 
   <p class="govuk-body">U kunt <a class="govuk-link govuk-link--no-visited-state" href="{{url_for('main.support')}}">contact met ons opnemen</a> om uw account te sluiten.</p>
 
