@@ -148,7 +148,7 @@ def test_api_keys_page_shows_api_keys_with_creation_and_usage_info(
     assert [normalize_spaces(item.text) for item in page.select("ul.api-key-list li")] == [
         (
             "another key name "
-            "Ingetrokken op gisteren om middag "
+            "Ingetrokken op gisteren om 12.00 uur "
             "Test – simuleert het verzenden van berichten "
             "Aangemaakt door Test User 12 dagen geleden "
             "Al 6 dagen niet gebruikt"
@@ -164,7 +164,7 @@ def test_api_keys_page_shows_api_keys_with_creation_and_usage_info(
             "third key "
             "Intrekken third key "
             "Team en gastenlijst – beperkt wie u kunt benaderen "
-            "Aangemaakt door an archived user 2 jaar geleden "
+            "Aangemaakt door een gearchiveerde gebruiker 2 jaar geleden "
             "Laatst gebruikt vandaag"
         ),
     ]

@@ -1,3 +1,6 @@
+import pytest
+
+from tests import sample_uuid
 from tests.conftest import normalize_spaces
 
 
@@ -57,3 +60,43 @@ def test_letter_message_status_explains_delivery_that_is_not_confirmed(client_re
         for row in page.select("tbody tr")
     }
     assert "stuurt geen status terug" in rows["Bezorging niet bevestigd"]
+
+
+@pytest.mark.parametrize(
+    "extra_args, email_branding_retrieved",
+    (
+        (
+            {},
+            False,
+        ),
+        (
+            {"branding_style": "__NONE__"},
+            False,
+        ),
+        (
+            {"branding_style": "custom", "type": "org"},
+            False,
+        ),
+        (
+            {"branding_style": sample_uuid()},
+            True,
+        ),
+    ),
+)
+def test_email_branding_preview(
+    client_request,
+    mock_get_email_branding,
+    extra_args,
+    email_branding_retrieved,
+):
+    page = client_request.get("main.email_template", _test_page_title=False, **extra_args)
+    assert page.select_one("title").text == "Voorbeeld van e-mailhuisstijl"
+    assert mock_get_email_branding.called is email_branding_retrieved
+
+
+def test_pages_are_marked_as_dutch_with_a_dutch_skip_link(client_request):
+    client_request.logout()
+    page = client_request.get("main.guidance_trial_mode")
+
+    assert page.select_one("html")["lang"] == "nl"
+    assert normalize_spaces(page.select_one(".govuk-skip-link").text) == "Ga naar de hoofdinhoud"

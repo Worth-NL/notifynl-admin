@@ -159,7 +159,7 @@ def test_should_not_show_go_live_button_if_service_already_has_active_go_live_re
     assert not page.select("form button")
     assert len(page.select("main p")) == 2
     assert normalize_spaces(page.select_one("main p").text) == (
-        "You stuurde een verzoek om live te gaan voor deze service."
+        "U stuurde een verzoek om live te gaan voor deze service."
     )
 
 

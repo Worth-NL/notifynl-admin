@@ -90,4 +90,4 @@ def test_platform_admin_submit_returned_letters_shows_errors_for_invalid_referen
 
     assert normalize_spaces(page.select_one("h1")) == "Retourbriefjes indienen"
     error_summary = page.select_one(".govuk-error-summary")
-    assert normalize_spaces(error_summary.text) == "Er is een probleem Invalid references: AAAB, AAD"
+    assert normalize_spaces(error_summary.text) == "Er is een probleem Ongeldige referenties: AAAB, AAD"

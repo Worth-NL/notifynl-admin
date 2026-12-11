@@ -202,6 +202,11 @@ nodeid = "tests/app/main/views/organisations/test_organisation_invites.py::TestE
 reason = "Translation issue"
 
 [[test]]
+nodeid = "tests/app/main/views/organisations/test_organisation_invites.py::test_accepted_invite_when_other_user_already_logged_in"
+reason = "Translation issue"
+twin = ["tests/app/main/views/organisations/test_organisation_invites_nl.py::test_accepted_invite_when_other_user_already_logged_in"]
+
+[[test]]
 nodeid = "tests/app/main/views/organisations/test_organisation_invites.py::test_cancel_invited_org_user_cancels_user_invitations"
 reason = "Translation issue"
 
@@ -1800,6 +1805,26 @@ nodeid = "tests/app/main/views/test_inbound_sms_admin.py::test_inbound_sms_admin
 reason = "Translation issue"
 
 [[test]]
+nodeid = "tests/app/main/views/test_index.py::test_email_branding_preview[extra_args0-False]"
+reason = "Translation issue"
+twin = ["tests/app/main/views/test_index_nl.py::test_email_branding_preview[extra_args0-False]"]
+
+[[test]]
+nodeid = "tests/app/main/views/test_index.py::test_email_branding_preview[extra_args1-False]"
+reason = "Translation issue"
+twin = ["tests/app/main/views/test_index_nl.py::test_email_branding_preview[extra_args1-False]"]
+
+[[test]]
+nodeid = "tests/app/main/views/test_index.py::test_email_branding_preview[extra_args2-False]"
+reason = "Translation issue"
+twin = ["tests/app/main/views/test_index_nl.py::test_email_branding_preview[extra_args2-False]"]
+
+[[test]]
+nodeid = "tests/app/main/views/test_index.py::test_email_branding_preview[extra_args3-True]"
+reason = "Translation issue"
+twin = ["tests/app/main/views/test_index_nl.py::test_email_branding_preview[extra_args3-True]"]
+
+[[test]]
 nodeid = "tests/app/main/views/test_index.py::test_guidance_daily_limits"
 reason = "Translation issue"
 
@@ -2677,6 +2702,11 @@ reason = "Translation issue"
 [[test]]
 nodeid = "tests/app/main/views/test_returned_letters.py::test_returned_letters_page_with_many_letters"
 reason = "Translation issue"
+
+[[test]]
+nodeid = "tests/app/main/views/test_returned_letters.py::test_returned_letters_reports"
+reason = "Translation issue"
+twin = ["tests/app/main/views/test_returned_letters_nl.py::test_returned_letters_reports"]
 
 [[test]]
 nodeid = "tests/app/main/views/test_security_policy.py::test_security_policy_redirects_to_policy"

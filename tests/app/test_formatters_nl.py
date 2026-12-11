@@ -10,6 +10,7 @@ from app.overrides_nl.formatters import (
     format_delta_days_no_ago,
     format_notification_status_text,
     format_notification_type,
+    format_time,
     is_letter_delivered_on_acceptance,
 )
 
@@ -176,3 +177,15 @@ def test_format_delta_units(date, expected_duration, expected_duration_without_t
     assert format_delta(date) == expected_duration
     assert format_delta_days(date) == expected_duration
     assert format_delta_days_no_ago(date) == expected_duration_without_tense
+
+
+@pytest.mark.parametrize(
+    "utc_time, expected",
+    (
+        ("2026-01-15T11:00:00+00:00", "11:00"),
+        ("2026-01-15T12:00:00+00:00", "12.00 uur"),
+        ("2026-01-15T00:00:00+00:00", "00.00 uur"),
+    ),
+)
+def test_noon_and_midnight_are_written_as_clock_times(utc_time, expected):
+    assert format_time(utc_time) == expected

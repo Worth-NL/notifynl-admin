@@ -15,10 +15,10 @@ def accept_invite(token):
     if not current_user.is_anonymous and current_user.email_address.lower() != invited_user.email_address.lower():
         message = Markup(
             """
-            You’re signed in as {}.
-            This invite is for another email address.
-            <a href={} class="govuk-link govuk-link--no-visited-state">Sign out</a>
-            and click the link again to accept this invite.
+            U bent ingelogd als {}.
+            Deze uitnodiging is voor een ander e-mailadres.
+            <a href={} class="govuk-link govuk-link--no-visited-state">Log uit</a>
+            en klik opnieuw op de link om de uitnodiging te accepteren.
             """.format(current_user.email_address, url_for("main.sign_out"))
         )
 
@@ -75,10 +75,10 @@ def accept_org_invite(token):
     if not current_user.is_anonymous and current_user.email_address.lower() != invited_org_user.email_address.lower():
         message = Markup(
             """
-            You’re signed in as {}.
-            This invite is for another email address.
-            <a class="govuk-link govuk-link--no-visited-state" href={}>Sign out</a>
-            and click the link again to accept this invite.
+            U bent ingelogd als {}.
+            Deze uitnodiging is voor een ander e-mailadres.
+            <a class="govuk-link govuk-link--no-visited-state" href={}>Log uit</a>
+            en klik opnieuw op de link om de uitnodiging te accepteren.
             """.format(current_user.email_address, url_for("main.sign_out"))
         )
 

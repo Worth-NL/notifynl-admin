@@ -496,7 +496,7 @@ def platform_admin_returned_letters():
                     if m
                 ]
                 form.references.errors.append(  # type: ignore[attr-defined]  # is there a better way?
-                    f"Invalid references: {', '.join(error_references)}"
+                    f"Ongeldige referenties: {', '.join(error_references)}"
                 )
             else:
                 raise error

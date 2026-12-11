@@ -119,10 +119,8 @@ def get_human_day(time, date_prefix="", include_day_of_week=False):
 
 
 def format_time(date):
-    return {"0:00": "Middernacht", "12:00": "Middag"}.get(
-        utc_string_to_aware_gmt_datetime(date).strftime("%H:%M"),
-        utc_string_to_aware_gmt_datetime(date).strftime("%H:%M"),
-    ).lower()
+    time = format_time_24h(date)
+    return {"00:00": "00.00 uur", "12:00": "12.00 uur"}.get(time, time)
 
 
 def format_date(date):

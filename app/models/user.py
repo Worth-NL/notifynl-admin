@@ -739,10 +739,10 @@ class Users(ModelList):
         user = User.from_id(id)
 
         if not user:
-            return "Unknown" if capitalise_unknown else "an unknown user"
+            return "Onbekend" if capitalise_unknown else "een onbekende gebruiker"
 
         if user.name == "Archived user" and user.state == "inactive":
-            return "Archived user" if capitalise_unknown else "an archived user"
+            return "Gearchiveerde gebruiker" if capitalise_unknown else "een gearchiveerde gebruiker"
 
         return user.name
 

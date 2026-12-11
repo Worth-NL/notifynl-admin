@@ -42,16 +42,16 @@ def returned_letters_report(service_id, reported_at):
     returned_letters = service_api_client.get_returned_letters(service_id, reported_at)["returned_letters"]
 
     column_names = {
-        "notification_id": "Notification ID",
-        "client_reference": "Reference",
-        "created_at": "Date sent",
-        "email_address": "Sent by",
-        "template_name": "Template name",
-        "template_id": "Template ID",
-        "template_version": "Template version",
-        "original_file_name": "Spreadsheet file name",
-        "job_row_number": "Spreadsheet row number",
-        "uploaded_letter_file_name": "Uploaded letter file name",
+        "notification_id": "Bericht-ID",
+        "client_reference": "Referentie",
+        "created_at": "Verzenddatum",
+        "email_address": "Verzonden door",
+        "template_name": "Sjabloonnaam",
+        "template_id": "Sjabloon-ID",
+        "template_version": "Sjabloonversie",
+        "original_file_name": "Naam spreadsheetbestand",
+        "job_row_number": "Rijnummer in spreadsheet",
+        "uploaded_letter_file_name": "Naam geüpload briefbestand",
     }
 
     # initialise with header row
@@ -65,6 +65,6 @@ def returned_letters_report(service_id, reported_at):
         200,
         {
             "Content-Type": "text/csv; charset=utf-8",
-            "Content-Disposition": f'attachment; filename="{reported_at} returned letters.csv"',
+            "Content-Disposition": f'attachment; filename="{reported_at} retourbrieven.csv"',
         },
     )

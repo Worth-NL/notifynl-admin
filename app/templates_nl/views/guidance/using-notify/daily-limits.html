@@ -5,15 +5,15 @@
 {% from "components/govuk-page-header.html" import govuk_page_header %}
 
 {# Used by the content_template.html layout, prefixes the "navigation" accessible name #}
-{% set navigation_label_prefix = "Using Notify" %}
+{% set navigation_label_prefix = "Notify gebruiken" %}
 
 {% block per_page_title %}
-  Daily limits
+  Daglimieten
 {% endblock %}
 
 {% block content_column_content %}
 
-{{ govuk_page_header('Daily limits') }}
+{{ govuk_page_header('Daglimieten') }}
 <div class="bottom-gutter-3-2">
   <p class="govuk-body">Er is een limiet aan het aantal berichten dat u elke dag kunt verzenden.</p>
   <p class="govuk-body">Als u deze limieten wilt bespreken, <a class="govuk-link govuk-link--no-visited-state" href="{{ url_for("main.support") }}">neem dan contact met ons op</a>.</p>
@@ -42,7 +42,7 @@
   }) }}
 </div>
 
-<h2 class="govuk-heading-m">International text message limit</h2>
+<h2 class="govuk-heading-m">Limiet voor internationale sms-berichten</h2>
 
   <p class="govuk-body">Standaard kunt u slechts 100 sms -berichten per dag naar internationale telefoonnummers verzenden.Dit telt voor uw totale dagelijkse limiet van 250.000 sms -berichten.</p>
 
@@ -54,7 +54,7 @@
 
   <ol class="govuk-list govuk-list--number">
     <li>Bereken hoeveel internationale sms -berichten u elke dag moet verzenden en baseer uw nieuwe limiet daarop.</li>
-    <li>Gaan naar {{ service_link(current_service, 'main.service_settings', 'Settings') }}.</li>
+    <li>Gaan naar {{ service_link(current_service, 'main.service_settings', 'Instellingen') }}.</li>
    <li>Uitkiezen <b class="govuk-!-font-weight-bold">Wijziging</b> op de <b class="govuk-!-font-weight-bold">limiet van het internationale sms -bericht</b> rij.</li>
  </ol>
 
@@ -69,7 +69,7 @@
 <h3 class="govuk-heading-s">Als u geen internationale sms -berichten hoeft te verzenden:</h3>
 
   <ol class="govuk-list govuk-list--number">
-   <li>Gaan naar {{ service_link(current_service, 'main.service_settings', 'Settings') }}.</li>
+   <li>Gaan naar {{ service_link(current_service, 'main.service_settings', 'Instellingen') }}.</li>
    <li>Uitkiezen <b class="govuk-!-font-weight-bold">Wijziging</b> op de <b class="govuk-!-font-weight-bold">Stuur internationale sms -berichten</b> rij.</li>
  </ol>
 

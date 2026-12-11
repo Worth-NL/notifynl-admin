@@ -85,7 +85,7 @@ def email_template():
 
     template = {
         "template_type": "email",
-        "subject": "Preview of email branding",
+        "subject": "Voorbeeld van e-mailhuisstijl",
         "content": render_template(
             "example-email.md" if not email_branding_preview else "email-branding-preview-example-email.md"
         ),

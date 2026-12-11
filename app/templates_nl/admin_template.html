@@ -1,5 +1,14 @@
 {% extends "govuk_frontend_jinja/template-nl.html" %}
 {% from "govuk_frontend_jinja/components/service-navigation/macro.html" import govukServiceNavigation %}
+{% from "govuk_frontend_jinja/components/skip-link/macro.html" import govukSkipLink %}
+{% set htmlLang = "nl" %}
+
+{% block skipLink %}
+  {{ govukSkipLink({
+    "href": "#main-content",
+    "text": "Ga naar de hoofdinhoud"
+  }) }}
+{% endblock %}
 {% set cspNonce = request.csp_nonce %}
 {# toggle to enable new styles for rebrand #}
 {% set govukRebrand = True %}
