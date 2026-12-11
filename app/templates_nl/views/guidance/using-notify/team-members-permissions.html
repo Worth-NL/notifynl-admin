@@ -1,6 +1,7 @@
 {% extends "content_template.html" %}
 
 {% from "components/service-link.html" import service_link %}
+{% from "components/govuk-page-header.html" import govuk_page_header %}
 
 {# Used by the content_template.html layout, prefixes the "navigation" accessible name #}
 {% set navigation_label_prefix = 'Notify gebruiken' %}
@@ -10,7 +11,7 @@
 {% endblock %}
 
 {% block content_column_content %}
-  <h1 class="heading-large">Teamleden en rechten</h1>
+  {{ govuk_page_header('Teamleden en rechten') }}
 
   <p class="govuk-body">Ga naar de pagina {{ service_link(current_service, 'main.manage_users', 'teamleden') }} om collega’s uit te nodigen voor uw dienst.</p>
 
@@ -27,13 +28,13 @@
     <li>API-integratie beheren</li>
   </ul>
 
-  <h2 class="heading-medium" id="manage-settings">Over de rechten ‘instellingen beheren’</h2>
+  <h2 class="govuk-heading-m" id="manage-settings">Over de rechten ‘instellingen beheren’</h2>
 
   <p class="govuk-body">Elke dienst die u toevoegt heeft ten minste 2 teamleden nodig met de rechten ‘instellingen, team en gebruik beheren’.</p>
 
   <p class="govuk-body">Teamleden met de rechten ‘instellingen beheren’ zijn verantwoordelijk voor:</p>
 
-  <h3 class="heading-small">De dienst</h3>
+  <h3 class="govuk-heading-s">De dienst</h3>
   <ul class="govuk-list govuk-list--bullet">
     <li>De e-mail-, sms- en briefinstellingen beheren</li>
     <li>E-mail- of briefhuisstijl toevoegen</li>
@@ -42,7 +43,7 @@
     <li>Bepalen wanneer de dienst live gaat en wanneer deze wordt verwijderd</li>
   </ul>
 
-  <h3 class="heading-small">Teamleden</h3>
+  <h3 class="govuk-heading-s">Teamleden</h3>
   <ul class="govuk-list govuk-list--bullet">
     <li>Teamleden toevoegen aan de dienst</li>
     <li>Ervoor zorgen dat teamleden de juiste rechten hebben</li>
@@ -51,7 +52,7 @@
     <li>Belangrijke informatie delen met uw team, bijvoorbeeld prijsstijgingen of wijzigingen in de gratis sms-limiet</li>
   </ul>
 
-  <h3 class="heading-small">Gebruik</h3>
+  <h3 class="govuk-heading-s">Gebruik</h3>
   <ul class="govuk-list govuk-list--bullet">
     <li>Het aantal verzonden e-mails, sms-berichten en brieven bijhouden</li>
     <li>Controleren hoeveel gratis sms-berichten uw dienst nog over heeft</li>

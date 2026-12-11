@@ -62,7 +62,7 @@ EXCLUDED_ENDPOINTS = set(
             "confirm_edit_user_email",
             "confirm_edit_user_mobile_number",
             "confirm_redact_template",
-            "confirm_service_is_unique",
+            "confirm_service_name",
             "contact_list",
             "conversation_reply_with_template",
             "conversation_reply",
@@ -129,6 +129,7 @@ EXCLUDED_ENDPOINTS = set(
             "email_not_received",
             "email_template",
             "enable_email_channel",
+            "enable_sms_channel",
             "setup_template_email_files",
             "upload_template_email_files",
             "template_email_files",
@@ -202,6 +203,7 @@ EXCLUDED_ENDPOINTS = set(
             "json_updates.get_notifications_page_partials_as_json",
             "json_updates.inbox_updates",
             "json_updates.service_dashboard_updates",
+            "json_updates.service_dashboard_live_updates",
             "json_updates.service_dashboard_usage_updates",
             "json_updates.service_verify_reply_to_address_updates",
             "json_updates.usage_updates",
@@ -271,6 +273,8 @@ EXCLUDED_ENDPOINTS = set(
             "platform_admin_update_email_branding",
             "platform_admin_view_email_branding",
             "platform_admin_view_letter_branding",
+            "platform_admin_archive_letter_branding",
+            "platform_admin_confirm_archive_letter_branding",
             "privacy",
             "public_agreement",
             "public_download_agreement",
@@ -322,6 +326,7 @@ EXCLUDED_ENDPOINTS = set(
             "service_confirm_delete_sms_sender",
             "service_confirm_disable_email_auth",
             "service_dashboard",
+            "service_dashboard_live",
             "service_data_retention",
             "service_delete_email_reply_to",
             "service_delete_letter_contact",
@@ -503,9 +508,7 @@ def test_excluded_endpoints_are_all_found_in_app():
 )
 def test_all_endpoints_are_covered(navigation_instance):
     covered_endpoints = (
-        set(navigation_instance.endpoints_with_navigation)
-        | EXCLUDED_ENDPOINTS
-        | {"static", "status.show_status", "metrics"}
+        set(navigation_instance.endpoints_with_navigation) | EXCLUDED_ENDPOINTS | {"static", "status.show_status"}
     )
     uncovered_endpoints = all_endpoints - covered_endpoints
     assert not uncovered_endpoints

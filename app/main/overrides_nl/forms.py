@@ -1,11 +1,13 @@
 import json
 import re
 import weakref
+from collections.abc import Callable
 from contextlib import suppress
 from copy import deepcopy
 from datetime import UTC, datetime, timedelta
 from functools import partial
 from html import escape
+from io import BytesIO
 from itertools import chain, repeat
 from math import ceil
 from numbers import Number
@@ -20,9 +22,9 @@ from flask_wtf.file import FileField as FileField_wtf
 from markupsafe import Markup
 from notifications_utils import SMS_CHAR_COUNT_LIMIT
 from notifications_utils.countries_nl import Postage
-from notifications_utils.eventlet import SoftEventletTimeout
 from notifications_utils.field import Field as UtilsField
 from notifications_utils.formatters import strip_all_whitespace
+from notifications_utils.greenlet import SoftRequestHandlingTimeout
 from notifications_utils.insensitive_dict import InsensitiveDict, InsensitiveSet
 from notifications_utils.interruptible_io import InterruptibleIterableList, interruptible_iter
 from notifications_utils.recipient_validation.email_address import format_email_address, validate_email_address
@@ -172,20 +174,30 @@ class RadioField(WTFormsRadioField):
 
     def pre_validate(self, form):
         super().pre_validate(form)
-        if self.data not in dict(self.choices).keys():
+        if not self.choices:
+            return
+        if self.data not in (key for key, *_ in self.choices):
             raise ValidationError(f"Selecteer {self.thing}")
 
 
-def make_email_address_field(label="E-mailadres", *, gov_user: bool, required=True, thing=None):
+def make_email_address_field(
+    label="E-mailadres",
+    *,
+    gov_user: bool,
+    required=True,
+    thing=None,
+    param_extensions=None,
+):
+    validators: list[Callable] = []
     if thing:
-        validators = [
+        validators.append(
             ValidEmail(message=f"Voer {thing} in het juiste formaat in, zoals naam@voorbeeld.nl"),
-        ]
+        )
     else:
         # FIXME: being deprecated; remove this when all form fields have been transferred across to `thing`.
-        validators = [
+        validators.append(
             ValidEmail(),
-        ]
+        )
 
     if gov_user:
         validators.append(ValidGovEmail())
@@ -197,7 +209,7 @@ def make_email_address_field(label="E-mailadres", *, gov_user: bool, required=Tr
             # FIXME: being deprecated; prefer to pass in `thing`.
             validators.append(DataRequired(message="Mag niet leeg zijn"))
 
-    return GovukEmailField(label, validators)
+    return GovukEmailField(label, validators, param_extensions=param_extensions or {})
 
 
 class RequiredValidatorsMixin(Field):
@@ -253,14 +265,21 @@ class PhoneNumber(GovukTextInputFieldMixin, TelField):
     input_type = "tel"
 
 
-def valid_phone_number(label="Mobiel telefoonnummer", international=False, sms_to_uk_landline=False):
-    if not (sms_to_uk_landline or international):
+def valid_phone_number(
+    label="Mobiel telefoonnummer",
+    international=False,
+    sms_to_uk_landline=False,
+    block_ofcom_protected_blocks=False,
+    param_extensions=None,
+):
+    if not (sms_to_uk_landline or international or block_ofcom_protected_blocks):
         return PhoneNumber(
             label,
             validators=[
                 DataRequired(message="Mag niet leeg zijn"),
                 ValidPhoneNumber(allow_international_sms=international),
             ],
+            param_extensions=param_extensions or {},
         )
     else:
         return PhoneNumber(
@@ -270,8 +289,10 @@ def valid_phone_number(label="Mobiel telefoonnummer", international=False, sms_t
                 ValidPhoneNumber(
                     allow_sms_to_uk_landlines=sms_to_uk_landline,
                     allow_international_sms=international,
+                    block_ofcom_protected_blocks=block_ofcom_protected_blocks,
                 ),
             ],
+            param_extensions=param_extensions or {},
         )
 
 
@@ -1078,7 +1099,7 @@ class PermissionsForm(StripWhitespaceForm):
 
     @property
     def permissions(self):
-        return set(self.permissions_field.data)
+        return set(self.permissions_field.data or ())
 
     @classmethod
     def from_user_and_service(cls, user, service):
@@ -1142,7 +1163,7 @@ class OrganisationUserPermissionsForm(StripWhitespaceForm):
 
     @property
     def permissions(self):
-        return set(self.permissions_field.data)
+        return set(self.permissions_field.data or ())
 
     @classmethod
     def from_user_and_organisation(cls, user, organisation, **kwargs):
@@ -1624,7 +1645,7 @@ class LetterUploadPostageForm(StripWhitespaceForm):
 
     @property
     def show_postage(self):
-        return len(self.postage.choices) > 1
+        return len(self.postage.choices or ()) > 1
 
     postage = GovukRadiosField(
         "Kies de frankering voor dit briefsjabloon",
@@ -1700,7 +1721,7 @@ class CsvUploadForm(StripWhitespaceForm):
                 extra={"file_name": field.data.filename},
             )
             raise ValidationError("Notify kan dit bestand niet lezen - probeer een ander bestandstype") from e
-        except SoftEventletTimeout as e:
+        except SoftRequestHandlingTimeout as e:
             current_app.logger.warning(
                 "Timed out reading %s",
                 field.data.filename,
@@ -1927,8 +1948,10 @@ class SupportWhatHappenedForm(StripWhitespaceForm):
         choices=[
             (
                 "technical-difficulties",
-                "Ik kreeg een foutmelding ‘technische storing’ toen ik berichten probeerde te versturen "
-                "via de NotifyNL website",
+                (
+                    "Ik kreeg een foutmelding ‘technische storing’ toen ik berichten probeerde te versturen "
+                    "via de NotifyNL website"
+                ),
             ),
             ("api-500-response", "Ik kreeg een 500-responscode van de API"),
             ("something-else", "Iets anders"),
@@ -1961,11 +1984,13 @@ class EstimateUsageForm(StripWhitespaceForm):
 
 
 class AdminProviderRatioForm(OrderableFieldsForm):
+    reason: GovukTextInputField
+
     def __init__(self, providers, *args, **kwargs):
         self._providers = providers
 
         # hack: https://github.com/wtforms/wtforms/issues/736
-        fields = [
+        fields: list[tuple[str, Field]] = [
             (
                 provider["identifier"],
                 GovukIntegerField(
@@ -2655,20 +2680,38 @@ class SMSPrefixForm(StripWhitespaceForm):
 def get_placeholder_form_instance(
     placeholder_name,
     dict_to_populate_from,
-    template_type,
+    template,
     allow_international_phone_numbers=False,
     allow_sms_to_uk_landline=False,
+    block_ofcom_protected_blocks=False,
 ):
-    if InsensitiveDict.make_key(placeholder_name) == "emailaddress" and template_type == "email":
-        field = make_email_address_field(label=placeholder_name, gov_user=False, thing="een e-mailadres")
-    elif InsensitiveDict.make_key(placeholder_name) == "phonenumber" and template_type == "sms":
+    if InsensitiveDict.make_key(placeholder_name) == "emailaddress" and template.template_type == "email":
+        field = make_email_address_field(
+            label=placeholder_name,
+            gov_user=False,
+            thing="een e-mailadres",
+            param_extensions={"classes": "govuk-!-width-full"},
+        )
+    elif InsensitiveDict.make_key(placeholder_name) == "phonenumber" and template.template_type == "sms":
         field = valid_phone_number(
             label=placeholder_name,
             international=allow_international_phone_numbers,
             sms_to_uk_landline=allow_sms_to_uk_landline,
+            block_ofcom_protected_blocks=block_ofcom_protected_blocks,
+            param_extensions={"classes": "govuk-!-width-full govuk-input--extra-letter-spacing"},
+        )
+    elif template.placeholder_is_only_used_conditionally(placeholder_name):
+        field = OnOffField(
+            placeholder_name,
+            choices=[("yes", "Ja"), ("no", "Nee")],
+            param_extensions={"classes": "govuk-radios--inline"},
         )
     else:
-        field = GovukTextInputField(placeholder_name, validators=[DataRequired(message="Kan niet leeg zijn")])
+        field = GovukTextInputField(
+            placeholder_name,
+            validators=[DataRequired(message="Kan niet leeg zijn")],
+            param_extensions={"classes": "govuk-!-width-full"},
+        )
 
     PlaceholderForm.placeholder_value = field
 
@@ -3281,7 +3324,7 @@ class PlatformAdminUsersListForm(StripWhitespaceForm):
         return super().validate(extra_validators=extra_validators)
 
 
-class UniqueServiceForm(StripWhitespaceForm):
+class ServiceEligibleForFreeAllowanceForm(StripWhitespaceForm):
     is_unique = GovukRadiosField(
         label="Is de service uniek?",
         choices=[("yes", "Ja"), ("no", "Nee"), ("unsure", "Weet ik niet")],
@@ -3461,11 +3504,12 @@ class TemplateEmailFilesUploadForm(StripWhitespaceForm):
         if Spreadsheet.can_handle(field.data.filename):
             try:
                 too_many_email_addresses = Spreadsheet.from_file(
-                    field.data, filename=field.data.filename
+                    BytesIO(bytes(field.data.read())),
+                    filename=field.data.filename,
                 ).contains_many_email_addresses()
             except (UnicodeDecodeError, BadZipFile, XLRDError) as e:
                 raise ValidationError("Notify kan dit bestand niet lezen – probeer een ander bestandstype") from e
-            except SoftEventletTimeout as e:
+            except SoftRequestHandlingTimeout as e:
                 raise ValidationError(
                     "Het verwerken van uw bestand duurde te lang – probeer het opnieuw, of verwijder werkbladen, "
                     "kolommen of rijen die u niet nodig heeft"
@@ -3480,6 +3524,8 @@ class TemplateEmailFilesUploadForm(StripWhitespaceForm):
                 raise ValidationError(
                     "Uw bestand heeft te veel rijen (Notify kan maximaal 100.000 rijen tegelijk controleren)"
                 ) from e
+            finally:
+                field.data.seek(0)  # reset just in case
 
             if too_many_email_addresses:
                 current_app.logger.warning(
@@ -3543,6 +3589,8 @@ class DocumentDownloadConfirmEmailAddressForm(StripWhitespaceForm):
     )
 
     def validate_email_address(self, field):
+        if self.email_address.data is None:
+            return
         try:
             validate_email_address(self.email_address.data)
         except InvalidEmailError as e:

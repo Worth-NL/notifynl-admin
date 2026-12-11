@@ -1,6 +1,7 @@
 {% extends "content_template.html" %}
 
 {% from "components/service-link.html" import service_link %}
+{% from "components/govuk-page-header.html" import govuk_page_header %}
 
 {# Used by the content_template.html layout, prefixes the "navigation" accessible name #}
 {% set navigation_label_prefix = 'Notify gebruiken' %}
@@ -11,7 +12,7 @@
 
 {% block content_column_content %}
 
-  <h1 class="heading-large">Personalisatie</h1>
+  {{ govuk_page_header('Personalisatie') }}
 
   <p class="govuk-body">U kunt gepersonaliseerde berichten versturen met één template.</p>
 
@@ -36,7 +37,7 @@
     <li><a class="govuk-link govuk-link--no-visited-state" href="{{ url_for('main.guidance_formatting') }}">aangepaste opsommingstekens voor e-mail- en lettertemplates</a></li>
   </ul>
 
-  <h2 class="heading-medium" id="hide-personalised-content">Persoonlijke inhoud verbergen na verzending</h2>
+  <h2 class="govuk-heading-m" id="hide-personalised-content">Persoonlijke inhoud verbergen na verzending</h2>
 
   <p class="govuk-body">Sommige plaatsaanduidingen bevatten gevoelige informatie zoals beveiligingscodes of links voor het opnieuw instellen van wachtwoorden. Om uw gebruikers te beschermen, kunt u ervoor kiezen deze inhoud na verzending te verbergen.</p>
 
@@ -54,7 +55,7 @@
 
   <p class="govuk-body">Lees meer over de <a class="govuk-link govuk-link--no-visited-state" href="{{ url_for('main.guidance_security') }}">beveiligingsfuncties van Notify</a>.</p>
 
-<h2 class="heading-medium" id="protect-information-in-placeholders">Informatie in placeholders beschermen tegen schadelijke inhoud</h2>
+<h2 class="govuk-heading-m" id="protect-information-in-placeholders">Informatie in placeholders beschermen tegen schadelijke inhoud</h2>
 <p class="govuk-body">Gebruik Notify om schadelijke inhoud, zoals phishinglinks, uit een placeholder in een e-mailsjabloon te verwijderen.</p>
 <p class="govuk-body">Dit kan alleen via de API. Volg de instructies in het onderdeel ‘Een e-mail versturen’ van onze <a class="govuk-link govuk-link--no-visited-state" href="{{ url_for('main.guidance_api_documentation') }}">API-documentatie</a>.</p>
 <p class="govuk-body">Een ontwikkelaar in uw team moet dit voor u instellen.</p>

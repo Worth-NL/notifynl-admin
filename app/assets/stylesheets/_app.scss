@@ -1,10 +1,12 @@
 @use 'govuk/helpers' as *;
 
+// TODO: remove this when templates get updated and
+// .column-main removed
+
 .column-main {
 
   .heading-large,
-  >.heading-medium,
-  >.heading-with-aside--heading-medium {
+  > .heading-medium {
     margin: govuk-spacing(3) 0 govuk-spacing(4) 0;
     overflow-wrap: break-word;
 
@@ -42,103 +44,13 @@ td {
   vertical-align: top;
 }
 
-.heading-medium,
-.heading-with-aside--heading-medium {
+.heading-medium {
   margin-top: govuk-spacing(6);
 }
 
-// TODO: refactor all this when GOVUK Elements typography is removed
-// Allow headings to have related content that sits alongside
-.heading-with-aside {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-}
-
-// TODO: refactor all this when GOVUK Elements typography is removed
-// Transfer vertical spacing from heading onto container
-.heading-with-aside--heading-medium {
-  margin-bottom: govuk-spacing(6);
-
-  @include govuk-media-query($from: tablet) {
-    >.heading-medium {
-      margin: 0 govuk-spacing(6) 0 0;
-    }
-  }
-}
-
-// TODO: refactor all this when GOVUK Elements typography is removed
-.heading-aside {
-  @include govuk-font(16);
-  color: govuk-functional-colour(secondary-text);
-  margin: 0;
-  width: 100%; // force wrapping
-
-  @include govuk-media-query($from: tablet) {
-    width: auto;
-  }
-}
 
 .hint {
   color: govuk-functional-colour(secondary-text);
-}
-
-// this can be removed once the fullscreen table on
-// /services/<uuid:service_id>/send/<uuid:template_id>/csv 
-// is converted to a govuk-frontend table
-.spreadsheet {
-
-  margin-bottom: -1 * govuk-spacing(6);
-
-  .table {
-    margin-bottom: 0;
-  }
-
-  th,
-  tbody th.table-field {
-    background: govuk-colour('black', $variant: "tint-95");
-    font-weight: bold;
-    text-align: center;
-  }
-
-  // precedence of spreadsheet CSS means we need this to stop this style being overwritten
-  & .fullscreen-scrollable-table tbody th.table-field {
-    background: govuk-colour("white");
-  }
-
-  th,
-  td {
-    padding-left: 10px;
-    padding-right: 10px;
-    border: 1px solid govuk-functional-colour(border);
-  }
-
-  td,
-  tbody th {
-
-    border-top: 0;
-    // 194 is the width of the table * 1/3.5, so the overflow cuts off
-    // at 3.5 columns wide.
-    // 11 accounts for the padding of the table cell
-    min-width: 194px - 11px;
-
-    &:first-child {
-      min-width: auto;
-    }
-
-  }
-
-  .fullscreen-fixed-table {
-
-    z-index: 1000;
-
-    .table-field-heading-first {
-      background: govuk-colour('black', $variant: "tint-95");
-    }
-
-  }
-
 }
 
 .body-copy-table {
@@ -164,11 +76,9 @@ td {
 summary::-moz-details-marker {
   display: none;
 }
-
 summary::-ms-details-marker {
   display: none;
 }
-
 summary::-o-details-marker {
   display: none;
 }

@@ -223,3 +223,18 @@ def test_letter_notification_page_for_a_letter_with_a_virus(
     assert not page.select_one("#letter-status")
     assert not page.select_one("#estimated-delivery")
     assert "Geschatte levering" not in page.text
+
+
+@freeze_time("2016-01-01 11:09:00.061258")
+def test_notification_status_page_does_not_show_cost_of_text_message_nl(client_request, mocker, fake_uuid):
+    # [NOTIFYNL] Upstream shows "Charged as ..." on a sent text message; NL shows no message costs.
+    mocker.patch(
+        "app.notification_api_client.get_notification",
+        return_value=create_notification(content="a" * 161, to="0612345678", template_type="sms"),
+    )
+
+    page = client_request.get("main.view_notification", service_id=SERVICE_ONE_ID, notification_id=fake_uuid)
+
+    status = normalize_spaces(page.select_one("[role=status]").text)
+    assert "Charged as" not in status
+    assert "SMS-berichten" not in status

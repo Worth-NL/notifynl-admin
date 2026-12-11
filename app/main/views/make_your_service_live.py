@@ -89,13 +89,13 @@ def submit_request_to_go_live(service_id):
     methods=["GET", "POST"],
 )
 @user_has_permissions("manage_service")
-def confirm_service_is_unique(service_id):
+def confirm_service_name(service_id):
     form = RenameServiceForm(name=current_service.name)
     back_link = url_for(".request_to_go_live", service_id=service_id)
 
     if form.validate_on_submit():
         try:
-            current_service.update(name=form.name.data, confirmed_unique=True, confirmed_service_name=True)
+            current_service.update(name=form.name.data, confirmed_service_name=True)
         except HTTPError as http_error:
             if http_error.status_code == 400 and (
                 error_message := service_api_client.parse_edit_service_http_error(http_error)
@@ -107,7 +107,7 @@ def confirm_service_is_unique(service_id):
             return redirect(back_link)
 
     return render_template(
-        "views/confirm-your-service-is-unique.html",
+        "views/confirm-your-service-name.html",
         form=form,
         back_link=back_link,
         error_summary_enabled=True,

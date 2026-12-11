@@ -1,6 +1,7 @@
 {% extends "content_template.html" %}
 
 {% from "components/service-link.html" import service_link %}
+{% from "components/govuk-page-header.html" import govuk_page_header %}
 
 {# Used by the content_template.html layout, prefixes the "navigation" accessible name #}
 {% set navigation_label_prefix = 'Notify gebruiken' %}
@@ -11,7 +12,7 @@
 
 {% block content_column_content %}
 
-  <h1 class="heading-large">Pagina’s toevoegen aan een brievensjabloon</h1>
+  {{ govuk_page_header("Pagina’s toevoegen aan een brievensjabloon") }}
 
     <p class="govuk-body">Upload een PDF en wij printen deze als onderdeel van uw brief.</p>
     <p class="govuk-body">U kunt pagina’s met complexe opmaak toevoegen. Bijvoorbeeld formulieren, tabellen of machtigingen voor automatische incasso.</p>
@@ -26,7 +27,7 @@
 
   <p class="govuk-body">Uw PDF moet voldoen aan onze bijlage-specificaties.</p>
 
-  <h2 class="heading-medium">Specificaties voor bijlagen</h2>
+  <h2 class="govuk-heading-m">Specificaties voor bijlagen</h2>
 
   <p class="govuk-body">Paginaformaat en opmaak: A4 staand (210 × 297 mm)</p>
   <p class="govuk-body">Maximale bestandsgrootte: 2 MB</p>

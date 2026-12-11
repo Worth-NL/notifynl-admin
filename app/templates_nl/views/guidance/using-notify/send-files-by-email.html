@@ -1,5 +1,6 @@
 {% extends "content_template.html" %}
 {% from "components/service-link.html" import service_link %}
+{% from "components/govuk-page-header.html" import govuk_page_header %}
 
 {# Used by the content_template.html layout, prefixes the "navigation" accessible name #}
 {% set navigation_label_prefix = 'Notify gebruiken' %}
@@ -10,7 +11,7 @@
 
 {% block content_column_content %}
 
-  <h1 class="heading-large">Bestanden per e-mail versturen</h1>
+  {{ govuk_page_header('Bestanden per e-mail versturen') }}
 
   <p class="govuk-body">Notify biedt een veilige en betrouwbare manier om bestanden per e-mail te versturen.</p>
 
@@ -23,7 +24,7 @@
 
   <p class="govuk-body">Voor extra beveiliging kunt u kiezen hoe lang het bestand beschikbaar is en ontvangers vragen hun e-mailadres te bevestigen voordat ze het kunnen downloaden.</p>
 
-  <h2 class="heading-medium">Zo verstuurt u een bestand per e-mail</h2>
+  <h2 class="govuk-heading-m">Zo verstuurt u een bestand per e-mail</h2>
 
 <ol class="govuk-list govuk-list--number">
    <li>Ga naar de pagina {{ service_link(current_service, 'main.choose_template', 'Sjablonen') }}.</li>
@@ -42,7 +43,7 @@
 
   <p class="govuk-body">Uw bestand moet kleiner zijn dan 2MB. <a class="govuk-link govuk-link--no-visited-state" href="{{url_for('main.support')}}">Neem contact op met het NotifyNL-team</a> als u andere bestandstypen wilt versturen.</p>
 
-  <h2 class="heading-medium">Als u de Notify API gebruikt</h2>
+  <h2 class="govuk-heading-m">Als u de Notify API gebruikt</h2>
   <p class="govuk-body">
     Volg de instructies in onze
     <a class="govuk-link govuk-link--no-visited-state" href="{{ url_for('main.guidance_api_documentation') }}">API-documentatie</a>.</p>

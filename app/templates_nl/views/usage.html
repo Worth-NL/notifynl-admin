@@ -3,8 +3,8 @@
 {% extends "withnav_template.html" %}
 {% block service_page_title %}Gebruik{% endblock %}
 {% block maincolumn_content %}
-    <div class="heading-with-aside heading-with-aside--heading-medium">
-        <h1 class="heading-medium" id="page-header">Gebruik</h1>
+    <div class="govuk-heading-wrapper">
+        <h1 class="govuk-heading-m govuk-heading--with-aside" id="page-header">Gebruik</h1>
         {{ ajax_block(partials, updates_url, 'updated_at') }}
     </div>
     <div class="bottom-gutter">{{ pill(years, selected_year, big_number_args={'smallest': True}) }}</div>

@@ -14,7 +14,7 @@ from app.constants import (
     SIGN_IN_METHOD_TEXT,
     SIGN_IN_METHOD_TEXT_OR_EMAIL,
 )
-from app.models import JSONModel
+from app.models import JSONModel, UUIDStr
 from app.models.api_key import APIKeys
 from app.models.branding import EmailBranding, LetterBranding
 from app.models.contact_list import ContactLists
@@ -36,17 +36,17 @@ from app.utils.user import is_gov_user
 
 class Service(JSONModel):
     active: bool
-    billing_contact_email_addresses: str
-    billing_contact_names: str
-    billing_reference: str
+    billing_contact_email_addresses: str | None
+    billing_contact_names: str | None
+    billing_reference: str | None
     confirmed_email_sender_name: Any
     confirmed_service_name: bool
     confirmed_unique: bool
-    contact_link: str
+    contact_link: str | None
     count_as_live: bool
-    custom_email_sender_name: str
+    custom_email_sender_name: str | None
     email_sender_local_part: str
-    go_live_at: datetime
+    go_live_at: datetime | None
     has_active_go_live_request: bool
     email_message_limit: int
     international_sms_message_limit: int
@@ -60,14 +60,14 @@ class Service(JSONModel):
     messagebox_message_limit: int
     rate_limit: int
     name: str
-    notes: str
-    oin: str
+    notes: str | None
+    oin: str | None
     prefix_sms: bool
-    purchase_order_number: str
+    purchase_order_number: str | None
     service_callback_api: Any
-    volume_email: int
-    volume_sms: int
-    volume_letter: int
+    volume_email: int | None
+    volume_sms: int | None
+    volume_letter: int | None
 
     __sort_attribute__ = "name"
 
@@ -339,9 +339,10 @@ class Service(JSONModel):
 
     @property
     def intending_to_send_sms(self):
-        if self.volume_sms is None:
-            return self.has_sms_templates
-        return self.volume_sms > 0
+        if self.has_sms_templates:
+            return True
+        else:
+            return self.volume_sms is not None and self.volume_sms > 0
 
     @cached_property
     def email_reply_to_addresses(self):
@@ -417,6 +418,15 @@ class Service(JSONModel):
             )
         )
 
+    @property
+    def needs_to_confirm_terms_of_free_allowance(self):
+        return all(
+            (
+                self.intending_to_send_sms,
+                not self.confirmed_unique,
+            )
+        )
+
     @cached_property
     def letter_contact_details(self):
         return service_api_client.get_letter_contacts(self.id)
@@ -469,7 +479,8 @@ class Service(JSONModel):
                 not self.needs_to_confirm_email_sender_name,
                 not self.needs_to_add_email_reply_to_address,
                 not self.needs_to_change_sms_sender,
-                self.confirmed_unique,
+                # [NOTIFYNL] no free allowance terms to agree to before text messages (ADR upstream-divergences 0087)
+                self.confirmed_service_name,
             )
         )
 
@@ -747,9 +758,9 @@ class Services(SerialisedModelCollection):
 
 class ServiceJoinRequest(JSONModel):
     requester: Any
-    service_id: Any
+    service_id: UUIDStr
     created_at: datetime
-    status_changed_at: datetime
+    status_changed_at: datetime | None
     status_changed_by: Any
     reason: str
     status: str

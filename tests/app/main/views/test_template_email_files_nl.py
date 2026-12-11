@@ -389,7 +389,7 @@ def test_create_file_redirects_to_manage_files_page(
             template_id=fake_uuid,
         ),
     ]
-    assert normalize_spaces(page.select_one("form .govuk-button")) == "Toevoegen aan sjabloon"
+    assert normalize_spaces(page.select_one("form .govuk-button")) == "Als bijlage aan sjabloon toevoegen"
     assert page.select_one("form").get("method") == "post"
     assert (
         page.select_one("form").get("action")
@@ -461,7 +461,10 @@ def test_make_live_endpoint_calls_update_with_correct_args(
     assert mock_template_update.call_args_list == expected_calls
     assert mock_template_email_file_update.call_args_list == [call(pending=False)]
     assert normalize_spaces(page.select_one("h1.folder-heading")) == "sample template"
-    assert normalize_spaces(page.select_one(".banner-default-with-tick")) == "‘test_file_1.csv’ toegevoegd aan sjabloon"
+    assert (
+        normalize_spaces(page.select_one(".banner-default-with-tick"))
+        == "‘test_file_1.csv’ als bijlage aan het sjabloon toegevoegd"
+    )
 
 
 @pytest.mark.parametrize("pending", [True, False])
@@ -519,8 +522,10 @@ def test_setup_template_email_files_page(
     assert page.select_one("main form")
     assert [normalize_spaces(p.text) for p in page.select("main p.govuk-body")] == [
         "Upload een bestand en stuur uw ontvangers een e-mail met een link om het te downloaden.",
-        "U moet contactgegevens voor uw dienst toevoegen zodat uw gebruikers contact kunnen opnemen bij problemen. "
-        "Bijvoorbeeld wanneer de link om het bestand te downloaden is verlopen.",
+        (
+            "U moet contactgegevens voor uw dienst toevoegen zodat uw gebruikers contact kunnen opnemen bij problemen. "
+            "Bijvoorbeeld wanneer de link om het bestand te downloaden is verlopen."
+        ),
     ]
 
 
@@ -543,8 +548,10 @@ def test_setup_template_email_files_page_without_manage_service_permission(
     assert not page.select_one("main form")
     assert [normalize_spaces(p.text) for p in page.select("main p.govuk-body")] == [
         "Upload een bestand en stuur uw ontvangers een e-mail met een link om het te downloaden.",
-        "U moet contactgegevens voor uw dienst toevoegen zodat uw gebruikers contact kunnen opnemen bij problemen. "
-        "Bijvoorbeeld wanneer de link om het bestand te downloaden is verlopen.",
+        (
+            "U moet contactgegevens voor uw dienst toevoegen zodat uw gebruikers contact kunnen opnemen bij problemen. "
+            "Bijvoorbeeld wanneer de link om het bestand te downloaden is verlopen."
+        ),
         "Vraag een teamlid met de rechten ‘Instellingen, team en gebruik beheren’ om dit voor u in te stellen.",
     ]
 

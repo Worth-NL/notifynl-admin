@@ -1,3 +1,5 @@
+from notifications_python_client.errors import HTTPError
+
 from tests.conftest import normalize_spaces
 
 
@@ -54,3 +56,38 @@ def test_platform_admin_users_list_when_no_results_for_filters(client_request, p
 
     error = page.select_one(".banner-dangerous")
     assert normalize_spaces(error.text) == "Geen resultaten voor de geselecteerde filters"
+
+
+def test_platform_admin_submit_returned_letters_shows_errors_for_invalid_references(
+    client_request,
+    platform_admin_user,
+    mocker,
+):
+    mocker.patch(
+        "app.letter_jobs_client.submit_returned_letters",
+        side_effect=HTTPError(
+            response=mocker.Mock(
+                status_code=400,
+                json={
+                    "errors": [
+                        {"error": "ValidationError", "message": "references AAAB does not match ^[0-9A-Z]{16}$"},
+                        {"error": "ValidationError", "message": "references AAD does not match ^[0-9A-Z]{16}$"},
+                    ],
+                    "status_code": 400,
+                },
+            ),
+            message=[
+                {"error": "ValidationError", "message": "references AAAB does not match ^[0-9A-Z]{16}$"},
+                {"error": "ValidationError", "message": "references AAD does not match ^[0-9A-Z]{16}$"},
+            ],
+        ),
+    )
+
+    client_request.login(platform_admin_user)
+    page = client_request.post(
+        "main.platform_admin_returned_letters", _data={"references": "AAAB\nAAD"}, _follow_redirects=True
+    )
+
+    assert normalize_spaces(page.select_one("h1")) == "Retourbriefjes indienen"
+    error_summary = page.select_one(".govuk-error-summary")
+    assert normalize_spaces(error_summary.text) == "Er is een probleem Invalid references: AAAB, AAD"

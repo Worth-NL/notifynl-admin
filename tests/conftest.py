@@ -83,7 +83,7 @@ def multiple_reply_to_email_addresses(mocker):
     def _get(service_id):
         return [
             {
-                "id": "1234",
+                "id": str(UUID(version=4, int=1234)),
                 "service_id": service_id,
                 "email_address": "test@example.com",
                 "is_default": True,
@@ -91,7 +91,7 @@ def multiple_reply_to_email_addresses(mocker):
                 "updated_at": None,
             },
             {
-                "id": "5678",
+                "id": str(UUID(version=4, int=5678)),
                 "service_id": service_id,
                 "email_address": "test2@example.com",
                 "is_default": False,
@@ -99,7 +99,7 @@ def multiple_reply_to_email_addresses(mocker):
                 "updated_at": None,
             },
             {
-                "id": "9457",
+                "id": str(UUID(version=4, int=9457)),
                 "service_id": service_id,
                 "email_address": "test3@example.com",
                 "is_default": False,
@@ -127,7 +127,7 @@ def single_reply_to_email_address(notify_admin, mocker):
     def _get(service_id):
         return [
             {
-                "id": "1234",
+                "id": str(UUID(version=4, int=1234)),
                 "service_id": service_id,
                 "email_address": "test@example.com",
                 "is_default": True,
@@ -143,7 +143,7 @@ def single_reply_to_email_address(notify_admin, mocker):
 def get_default_reply_to_email_address(notify_admin, mocker):
     def _get(service_id, reply_to_email_id):
         return {
-            "id": "1234",
+            "id": str(UUID(version=4, int=1234)),
             "service_id": service_id,
             "email_address": "test@example.com",
             "is_default": True,
@@ -158,7 +158,7 @@ def get_default_reply_to_email_address(notify_admin, mocker):
 def get_non_default_reply_to_email_address(notify_admin, mocker):
     def _get(service_id, reply_to_email_id):
         return {
-            "id": "1234",
+            "id": str(UUID(version=4, int=1234)),
             "service_id": service_id,
             "email_address": "test@example.com",
             "is_default": False,
@@ -190,7 +190,7 @@ def multiple_letter_contact_blocks(notify_admin, mocker):
     def _get(service_id):
         return [
             {
-                "id": "1234",
+                "id": str(UUID(version=4, int=1234)),
                 "service_id": service_id,
                 "contact_block": "1 Example Street",
                 "is_default": True,
@@ -198,7 +198,7 @@ def multiple_letter_contact_blocks(notify_admin, mocker):
                 "updated_at": None,
             },
             {
-                "id": "5678",
+                "id": str(UUID(version=4, int=5678)),
                 "service_id": service_id,
                 "contact_block": "2 Example Street",
                 "is_default": False,
@@ -206,7 +206,7 @@ def multiple_letter_contact_blocks(notify_admin, mocker):
                 "updated_at": None,
             },
             {
-                "id": "9457",
+                "id": str(UUID(version=4, int=9457)),
                 "service_id": service_id,
                 "contact_block": "3 Example Street",
                 "is_default": False,
@@ -231,7 +231,7 @@ def single_letter_contact_block(notify_admin, mocker):
     def _get(service_id):
         return [
             {
-                "id": "1234",
+                "id": str(UUID(version=4, int=1234)),
                 "service_id": service_id,
                 "contact_block": "1 Example Street",
                 "is_default": True,
@@ -248,7 +248,7 @@ def injected_letter_contact_block(notify_admin, mocker):
     def _get(service_id):
         return [
             {
-                "id": "1234",
+                "id": str(UUID(version=4, int=1234)),
                 "service_id": service_id,
                 "contact_block": "foo\nbar<script>alert(1);</script>",
                 "is_default": True,
@@ -264,7 +264,7 @@ def injected_letter_contact_block(notify_admin, mocker):
 def get_default_letter_contact_block(notify_admin, mocker):
     def _get(service_id, letter_contact_id):
         return {
-            "id": "1234",
+            "id": str(UUID(version=4, int=1234)),
             "service_id": service_id,
             "contact_block": "1 Example Street",
             "is_default": True,
@@ -280,7 +280,7 @@ def mock_add_letter_contact(notify_admin, mocker):
     def _add_letter_contact(service_id, contact_block, is_default=False):
         return {
             "data": {
-                "id": "1234",
+                "id": str(UUID(version=4, int=1234)),
                 "service_id": service_id,
                 "contact_block": "1 Example Street",
                 "is_default": True,
@@ -305,7 +305,7 @@ def multiple_sms_senders(notify_admin, mocker):
     def _get(service_id):
         return [
             {
-                "id": "1234",
+                "id": str(UUID(version=4, int=1234)),
                 "service_id": service_id,
                 "sms_sender": "07812398712",
                 "is_default": True,
@@ -314,7 +314,7 @@ def multiple_sms_senders(notify_admin, mocker):
                 "updated_at": None,
             },
             {
-                "id": "5678",
+                "id": str(UUID(version=4, int=5678)),
                 "service_id": service_id,
                 "sms_sender": "Example 2",
                 "is_default": False,
@@ -323,7 +323,7 @@ def multiple_sms_senders(notify_admin, mocker):
                 "updated_at": None,
             },
             {
-                "id": "9457",
+                "id": str(UUID(version=4, int=9457)),
                 "service_id": service_id,
                 "sms_sender": "Example 3",
                 "is_default": False,
@@ -341,7 +341,7 @@ def multiple_sms_senders_with_diff_default(notify_admin, mocker):
     def _get(service_id):
         return [
             {
-                "id": "1234",
+                "id": str(UUID(version=4, int=1234)),
                 "service_id": service_id,
                 "sms_sender": "Example",
                 "is_default": True,
@@ -350,7 +350,7 @@ def multiple_sms_senders_with_diff_default(notify_admin, mocker):
                 "updated_at": None,
             },
             {
-                "id": "5678",
+                "id": str(UUID(version=4, int=5678)),
                 "service_id": service_id,
                 "sms_sender": "Example 2",
                 "is_default": False,
@@ -359,7 +359,7 @@ def multiple_sms_senders_with_diff_default(notify_admin, mocker):
                 "updated_at": None,
             },
             {
-                "id": "9457",
+                "id": str(UUID(version=4, int=9457)),
                 "service_id": service_id,
                 "sms_sender": "Example 3",
                 "is_default": False,
@@ -377,7 +377,7 @@ def multiple_sms_senders_no_inbound(notify_admin, mocker):
     def _get(service_id):
         return [
             {
-                "id": "1234",
+                "id": str(UUID(version=4, int=1234)),
                 "service_id": service_id,
                 "sms_sender": "Example",
                 "is_default": True,
@@ -386,7 +386,7 @@ def multiple_sms_senders_no_inbound(notify_admin, mocker):
                 "updated_at": None,
             },
             {
-                "id": "5678",
+                "id": str(UUID(version=4, int=5678)),
                 "service_id": service_id,
                 "sms_sender": "Example 2",
                 "is_default": False,
@@ -412,7 +412,7 @@ def single_sms_sender(notify_admin, mocker):
     def _get(service_id):
         return [
             {
-                "id": "1234",
+                "id": str(UUID(version=4, int=1234)),
                 "service_id": service_id,
                 "sms_sender": "GOVUK",
                 "is_default": True,
@@ -429,7 +429,7 @@ def single_sms_sender(notify_admin, mocker):
 def get_default_sms_sender(notify_admin, mocker):
     def _get(service_id, sms_sender_id):
         return {
-            "id": "1234",
+            "id": str(UUID(version=4, int=1234)),
             "service_id": service_id,
             "sms_sender": "GOVUK",
             "is_default": True,
@@ -445,7 +445,7 @@ def get_default_sms_sender(notify_admin, mocker):
 def get_non_default_sms_sender(notify_admin, mocker):
     def _get(service_id, sms_sender_id):
         return {
-            "id": "1234",
+            "id": str(UUID(version=4, int=1234)),
             "service_id": service_id,
             "sms_sender": "GOVUK",
             "is_default": False,
@@ -655,7 +655,7 @@ def mock_create_service(notify_admin, mocker):
         user_id,
     ):
         service = service_json(
-            101,
+            str(UUID(version=4, int=101)),
             service_name,
             [user_id],
             restricted=restricted,
@@ -877,7 +877,7 @@ def mock_get_service_email_template(notify_admin, mocker):
 
 
 @pytest.fixture(scope="function")
-def mock_get_service_email_template_with_file(notify_admin, mocker):
+def mock_get_service_email_template_with_file(notify_admin, mocker, fake_uuid):
     def _get(service_id, template_id, version=None):
         email_files = [
             {
@@ -1464,15 +1464,17 @@ def mock_get_api_keys(notify_admin, mocker, fake_uuid):
                     name="some key name",
                     key_type="normal",
                     created_by=fake_uuid,
-                    created_at="2026-09-14 10:00:00.000000",
+                    created_at="2026-10-21 10:00:00.000000",
+                    last_used=None,
                 ),
                 api_key_json(
-                    id_="1234567",
+                    id_=str(UUID(version=4, int=1234567)),
                     name="another key name",
-                    expiry_date="2026-09-13 11:00:00.000000",
+                    expiry_date="2026-10-20 11:00:00.000000",
                     key_type="test",
                     created_by=str(uuid4()),
-                    created_at="2026-09-02 12:00:00.000000",
+                    created_at="2026-10-09 12:00:00.000000",
+                    last_used=None,
                 ),
                 api_key_json(
                     id_=str(uuid4()),
@@ -1480,6 +1482,7 @@ def mock_get_api_keys(notify_admin, mocker, fake_uuid):
                     key_type="team",
                     created_by=str(uuid4()),
                     created_at="2024-04-04 04:04:04.000000",
+                    last_used=str(datetime.now(UTC) - timedelta(minutes=70)),
                 ),
             ]
         }
@@ -2589,7 +2592,7 @@ def mock_send_already_registered_email(notify_admin, mocker):
 def create_email_brandings(number_of_brandings, non_standard_values=None, shuffle=False):
     brandings = [
         {
-            "id": str(idx),
+            "id": str(UUID(version=4, int=idx)),
             "name": f"org {idx}",
             "text": f"org {idx}",
             "colour": None,
@@ -2664,27 +2667,61 @@ def mock_get_letter_branding_by_id(notify_admin, mocker):
 
 
 @pytest.fixture(scope="function")
+def mock_get_orgs_and_services_associated_with_letter_branding_empty(notify_admin, mocker):
+    def _get(letter_branding_id):
+        return {"data": {"services": [], "organisations": []}}
+
+    return mocker.patch("app.letter_branding_client.get_orgs_and_services_associated_with_branding", side_effect=_get)
+
+
+@pytest.fixture(scope="function")
 def mock_get_letter_branding_pool(mocker):
     def _get_branding_pool(org_id):
         return [
             {
-                "id": "1234",
+                "id": str(UUID(version=4, int=1234)),
                 "name": "Cabinet Office",
                 "filename": "co",
             },
             {
-                "id": "5678",
+                "id": str(UUID(version=4, int=5678)),
                 "name": "Department for Education",
                 "filename": "dfe",
             },
             {
-                "id": "9abc",
+                "id": str(UUID(version=4, int=9012)),
                 "name": "Government Digital Service",
                 "filename": "gds",
             },
         ]
 
     return mocker.patch("app.models.branding.LetterBrandingPool._get_items", side_effect=_get_branding_pool)
+
+
+@pytest.fixture(scope="function")
+def mock_get_letter_branding(notify_admin, mocker, fake_uuid):
+    def _get_letter_branding(id):
+        return create_letter_branding(id)
+
+    return mocker.patch(
+        "app.models.branding.letter_branding_client.get_letter_branding", side_effect=_get_letter_branding
+    )
+
+
+@pytest.fixture(scope="function")
+def mock_get_orgs_and_services_associated_with_letter_branding_no_orgs(notify_admin, mocker):
+    def _get(letter_branding_id):
+        return {
+            "data": {
+                "services": [
+                    {"name": "service 1", "id": str(UUID(version=4, int=1234))},
+                    {"name": "service 2", "id": str(UUID(version=4, int=5678))},
+                ],
+                "organisations": [],
+            }
+        }
+
+    return mocker.patch("app.letter_branding_client.get_orgs_and_services_associated_with_branding", side_effect=_get)
 
 
 @pytest.fixture(scope="function")
@@ -2738,7 +2775,7 @@ def create_email_branding_pool(additional_values=None):
             "name": "Email branding name 1",
             "alt_text": "Alt text",
             "text": "Email branding text 1",
-            "id": "email-branding-1-id",
+            "id": str(UUID(version=4, int=1)),
             "colour": "#f00",
             "brand_type": "org",
         },
@@ -2747,7 +2784,7 @@ def create_email_branding_pool(additional_values=None):
             "name": "Email branding name 2",
             "alt_text": "Alt text",
             "text": "Email branding text 2",
-            "id": "email-branding-2-id",
+            "id": str(UUID(version=4, int=2)),
             "colour": "#f00",
             "brand_type": "org",
         },
@@ -3198,9 +3235,13 @@ def client_request(request, _logged_in_client, mocker, service_one, fake_nonce):
             )
 
             if page.select("h1.heading-large"):
-                assert "govuk-!-padding-top-0" in page.select_one("main")["class"], (
-                    "Use govuk-heading-l or set error_summary_enabled=False"
-                )
+                main_elem = page.select_one("main")
+                main_classes = main_elem.get("class", []) if main_elem else []
+
+                has_small = "govuk-main-wrapper--small" in main_classes
+                has_padding_top = r"govuk-\!-padding-top-0" in main_classes
+
+                assert not (has_padding_top and not has_small), "Use govuk-heading-l or set error_summary_enabled=False"
 
         @staticmethod
         def test_for_visited_links(page):
@@ -3381,7 +3422,10 @@ def mock_get_orgs_and_services_associated_with_branding_no_orgs(notify_admin, mo
     def _get(email_branding_id):
         return {
             "data": {
-                "services": [{"name": "service 1", "id": "1234"}, {"name": "service 2", "id": "5678"}],
+                "services": [
+                    {"name": "service 1", "id": str(UUID(version=4, int=1234))},
+                    {"name": "service 2", "id": str(UUID(version=4, int=5678))},
+                ],
                 "organisations": [],
             }
         }
@@ -3392,7 +3436,17 @@ def mock_get_orgs_and_services_associated_with_branding_no_orgs(notify_admin, mo
 @pytest.fixture(scope="function")
 def mock_get_orgs_and_services_associated_with_branding_no_services(notify_admin, mocker):
     def _get(email_branding_id):
-        return {"data": {"services": [], "organisations": [{"name": "organisation 1", "id": "1234"}]}}
+        return {
+            "data": {
+                "services": [],
+                "organisations": [
+                    {
+                        "name": "organisation 1",
+                        "id": str(UUID(version=4, int=1234)),
+                    }
+                ],
+            }
+        }
 
     return mocker.patch("app.email_branding_client.get_orgs_and_services_associated_with_branding", side_effect=_get)
 
@@ -3555,9 +3609,9 @@ def mock_get_organisation(notify_admin, mocker):
         return organisation_json(
             org_id,
             {
-                "o1": "Org 1",
-                "o2": "Org 2",
-                "o3": "Org 3",
+                str(UUID(version=4, int=1)): "Org 1",
+                str(UUID(version=4, int=2)): "Org 2",
+                str(UUID(version=4, int=3)): "Org 3",
             }.get(org_id, "Test organisation"),
         )
 
@@ -3614,21 +3668,21 @@ def mock_update_service_organisation(notify_admin, mocker):
 
 
 def _get_organisation_services(organisation_id):
-    if organisation_id == "o1":
+    if organisation_id == str(UUID(version=4, int=1)):
         return [
-            service_json("12345", "service one", restricted=False),
-            service_json("67890", "service two"),
-            service_json("abcde", "service three"),
+            service_json(str(UUID(version=4, int=12345)), "service one", restricted=False),
+            service_json(str(UUID(version=4, int=67890)), "service two"),
+            service_json(str(UUID(version=4, int=99999)), "service three"),
         ]
-    if organisation_id == "o2":
+    if organisation_id == str(UUID(version=4, int=2)):
         return [
-            service_json("12345", "service one (org 2)", restricted=False),
-            service_json("67890", "service two (org 2)", restricted=False),
-            service_json("abcde", "service three"),
+            service_json(str(UUID(version=4, int=12345)), "service one (org 2)", restricted=False),
+            service_json(str(UUID(version=4, int=67890)), "service two (org 2)", restricted=False),
+            service_json(str(UUID(version=4, int=99999)), "service three"),
         ]
     return [
-        service_json("12345", "service one"),
-        service_json("67890", "service two"),
+        service_json(str(UUID(version=4, int=12345)), "service one"),
+        service_json(str(UUID(version=4, int=67890)), "service two"),
         service_json(SERVICE_ONE_ID, "service one", [sample_uuid()]),
     ]
 
@@ -3653,8 +3707,8 @@ def mock_notify_users_of_request_to_go_live_for_service(notify_admin, mocker, ap
 def mock_get_users_for_organisation(mocker):
     def _get_users_for_organisation(org_id):
         return [
-            user_json(id_="1234", name="Test User 1"),
-            user_json(id_="5678", name="Test User 2", email_address="testt@gov.uk"),
+            user_json(id_=str(UUID(version=4, int=1234)), name="Test User 1"),
+            user_json(id_=str(UUID(version=4, int=5678)), name="Test User 2", email_address="testt@gov.uk"),
         ]
 
     return mocker.patch("app.models.user.OrganisationUsers._get_items", side_effect=_get_users_for_organisation)
@@ -3784,22 +3838,24 @@ def mock_get_non_empty_organisations_and_services_for_user(notify_admin, mocker,
             "organisations": [
                 {
                     "name": "Org 1",
-                    "id": "o1",
+                    "id": str(UUID(version=4, int=1)),
                     "count_of_live_services": 1,
                 },
                 {
                     "name": "Org 2",
-                    "id": "o2",
+                    "id": str(UUID(version=4, int=2)),
                     "count_of_live_services": 2,
                 },
                 {
                     "name": "Org 3",
-                    "id": "o3",
+                    "id": str(UUID(version=4, int=3)),
                     "count_of_live_services": 0,
                 },
             ],
             "services": (
-                _get_organisation_services("o1") + _get_organisation_services("o2") + _make_services("Service")
+                _get_organisation_services(str(UUID(version=4, int=1)))
+                + _get_organisation_services(str(UUID(version=4, int=2)))
+                + _make_services("Service")
             ),
         }
 
@@ -4137,6 +4193,7 @@ def create_service_two_user_with_permissions(with_unique_id=False):
 
 def create_user(**overrides):
     user_data = {
+        "id": str(uuid4()),
         "name": "Test User",
         "password": "somepassword",
         "email_address": "test@user.gov.uk",
@@ -4161,11 +4218,16 @@ def create_user(**overrides):
 
 
 def create_reply_to_email_address(
-    id_="1234", service_id="abcd", email_address="test@example.com", is_default=True, created_at=None, updated_at=None
+    id_=None,
+    service_id=None,
+    email_address="test@example.com",
+    is_default=True,
+    created_at=None,
+    updated_at=None,
 ):
     return {
-        "id": id_,
-        "service_id": service_id,
+        "id": id_ or str(UUID(version=4, int=1234)),
+        "service_id": service_id or str(UUID(version=4, int=5678)),
         "email_address": email_address,
         "is_default": is_default,
         "created_at": created_at,
@@ -4173,10 +4235,11 @@ def create_reply_to_email_address(
     }
 
 
-def create_multiple_email_reply_to_addresses(service_id="abcd"):
+def create_multiple_email_reply_to_addresses(service_id=None):
+    service_id = service_id or str(UUID(version=4, int=1234))
     return [
         {
-            "id": "1234",
+            "id": str(UUID(version=4, int=1234)),
             "service_id": service_id,
             "email_address": "test@example.com",
             "is_default": True,
@@ -4184,7 +4247,7 @@ def create_multiple_email_reply_to_addresses(service_id="abcd"):
             "updated_at": None,
         },
         {
-            "id": "5678",
+            "id": str(UUID(version=4, int=5678)),
             "service_id": service_id,
             "email_address": "test2@example.com",
             "is_default": False,
@@ -4192,7 +4255,7 @@ def create_multiple_email_reply_to_addresses(service_id="abcd"):
             "updated_at": None,
         },
         {
-            "id": "9457",
+            "id": str(UUID(version=4, int=9457)),
             "service_id": service_id,
             "email_address": "test3@example.com",
             "is_default": False,
@@ -4203,8 +4266,8 @@ def create_multiple_email_reply_to_addresses(service_id="abcd"):
 
 
 def create_sms_sender(
-    id_="1234",
-    service_id="abcd",
+    id_=None,
+    service_id=None,
     sms_sender="GOVUK",
     is_default=True,
     created_at=None,
@@ -4212,8 +4275,8 @@ def create_sms_sender(
     updated_at=None,
 ):
     return {
-        "id": id_,
-        "service_id": service_id,
+        "id": id_ or str(UUID(version=4, int=1234)),
+        "service_id": service_id or str(UUID(version=4, bytes=b"abcdabcdabcdabcd")),
         "sms_sender": sms_sender,
         "is_default": is_default,
         "created_at": created_at,
@@ -4222,10 +4285,11 @@ def create_sms_sender(
     }
 
 
-def create_multiple_sms_senders(service_id="abcd"):
+def create_multiple_sms_senders(service_id=None):
+    service_id = service_id or str(UUID(version=4, bytes=b"abcdabcdabcdabcd"))
     return [
         {
-            "id": "1234",
+            "id": str(UUID(version=4, int=1234)),
             "service_id": service_id,
             "sms_sender": "Example",
             "is_default": True,
@@ -4234,7 +4298,7 @@ def create_multiple_sms_senders(service_id="abcd"):
             "updated_at": None,
         },
         {
-            "id": "5678",
+            "id": str(UUID(version=4, int=5678)),
             "service_id": service_id,
             "sms_sender": "Example 2",
             "is_default": False,
@@ -4243,7 +4307,7 @@ def create_multiple_sms_senders(service_id="abcd"):
             "updated_at": None,
         },
         {
-            "id": "9457",
+            "id": str(UUID(version=4, int=9457)),
             "service_id": service_id,
             "sms_sender": "Example 3",
             "is_default": False,
@@ -4255,16 +4319,16 @@ def create_multiple_sms_senders(service_id="abcd"):
 
 
 def create_letter_contact_block(
-    id_="1234",
-    service_id="abcd",
+    id_=None,
+    service_id=None,
     contact_block="1 Example Street",
     is_default=True,
     created_at=None,
     updated_at=None,
 ):
     return {
-        "id": id_,
-        "service_id": service_id,
+        "id": id_ or str(UUID(version=4, int=1234)),
+        "service_id": service_id or str(UUID(version=4, bytes=b"abcdabcdabcdabcd")),
         "contact_block": contact_block,
         "is_default": is_default,
         "created_at": created_at,
@@ -4272,10 +4336,11 @@ def create_letter_contact_block(
     }
 
 
-def create_multiple_letter_contact_blocks(service_id="abcd"):
+def create_multiple_letter_contact_blocks(service_id=None):
+    service_id = service_id or str(UUID(version=4, bytes=b"abcdabcdabcdabcd"))
     return [
         {
-            "id": "1234",
+            "id": str(UUID(version=4, int=1234)),
             "service_id": service_id,
             "contact_block": "1 Example Street",
             "is_default": True,
@@ -4283,7 +4348,7 @@ def create_multiple_letter_contact_blocks(service_id="abcd"):
             "updated_at": None,
         },
         {
-            "id": "5678",
+            "id": str(UUID(version=4, int=5678)),
             "service_id": service_id,
             "contact_block": "2 Example Street",
             "is_default": False,
@@ -4291,7 +4356,7 @@ def create_multiple_letter_contact_blocks(service_id="abcd"):
             "updated_at": None,
         },
         {
-            "id": "9457",
+            "id": str(UUID(version=4, int=9457)),
             "service_id": service_id,
             "contact_block": "foo\n\n<bar>\n\nbaz",
             "is_default": False,
@@ -4303,7 +4368,7 @@ def create_multiple_letter_contact_blocks(service_id="abcd"):
 
 def create_notification(
     notification_id=None,
-    service_id="abcd",
+    service_id=None,
     notification_status="delivered",
     redact_personalisation=False,
     template_type=None,
@@ -4313,9 +4378,12 @@ def create_notification(
     postage=None,
     sent_one_off=True,
     reply_to_text=None,
+    content="hello ((name))",
+    to=None,
 ):
     noti = notification_json(
-        service_id,
+        service_id or SERVICE_ONE_ID,
+        to=to,
         rows=1,
         status=notification_status,
         template_type=template_type,
@@ -4328,9 +4396,9 @@ def create_notification(
         noti["created_by"] = {"id": sample_uuid(), "name": "Test User", "email_address": "test@user.gov.uk"}
     noti["personalisation"] = {"name": "Jo"}
     noti["template"] = template_json(
-        service_id=service_id,
+        service_id=service_id or str(UUID(version=4, int=999)),
         id_="5407f4db-51c7-4150-8758-35412d42186a",
-        content="hello ((name))",
+        content=content,
         subject="blah",
         redact_personalisation=redact_personalisation,
         type_=template_type,

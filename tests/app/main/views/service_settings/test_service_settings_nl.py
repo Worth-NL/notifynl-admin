@@ -235,8 +235,10 @@ def test_send_files_by_email_in_page_guidance(client_request):
         "Om een bestand per e-mail te versturen, kunt u:",
         "een sjabloon kiezen en ‘Bestanden bijvoegen’ selecteren",
         "of de instructies volgen in onze API-documentatie",
-        "U moet contactgegevens voor uw dienst toevoegen zodat uw gebruikers contact kunnen opnemen bij "
-        "problemen. Bijvoorbeeld wanneer de link om het bestand te downloaden is verlopen.",
+        (
+            "U moet contactgegevens voor uw dienst toevoegen zodat uw gebruikers contact kunnen opnemen bij "
+            "problemen. Bijvoorbeeld wanneer de link om het bestand te downloaden is verlopen."
+        ),
     ]
 
 
@@ -643,3 +645,114 @@ def test_switch_service_to_restricted(
         go_live_at=None,
         has_active_go_live_request=False,
     )
+
+
+@pytest.mark.parametrize(
+    (
+        "channel,"
+        "expected_first_para,"
+        "expected_legend,"
+        "initial_permissions,"
+        "expected_initial_value,"
+        "posted_value,"
+        "expected_updated_permissions"
+    ),
+    [
+        (
+            "letter",
+            "Het kost tussen 59.2 cent en €1.76 om een brief te versturen via Notify.",
+            "Verstuur brieven",
+            ["email", "sms"],
+            "False",
+            "True",
+            ["email", "sms", "letter"],
+        ),
+        (
+            "letter",
+            "Het kost tussen 59.2 cent en €1.76 om een brief te versturen via Notify.",
+            "Verstuur brieven",
+            ["email", "sms", "letter"],
+            "True",
+            "False",
+            ["email", "sms"],
+        ),
+        (
+            "sms",
+            "Het kost 1.97 cent (excl. btw) voor elk sms-bericht dat u verstuurt nadat uw gratis tegoed is opgebruikt.",
+            "Verstuur SMSjes",
+            ["sms", "email", "letter"],
+            "True",
+            "False",
+            ["email", "letter"],
+        ),
+        pytest.param(
+            "email",
+            "Het is gratis om e-mails te versturen via NotifyNL.",
+            "Verstuur emails",
+            [],
+            "False",
+            "True",
+            ["email"],
+            marks=pytest.mark.xfail(raises=AssertionError),  # in this case there is no paragraph
+        ),
+        (
+            "email",
+            "Het is gratis om e-mails te versturen via NotifyNL.",
+            "Verstuur emails",
+            ["email", "sms", "letter"],
+            "True",
+            "True",
+            ["email", "sms", "letter"],
+        ),
+    ],
+)
+def test_switch_service_channels_on_and_off_when_form_is_shown(
+    client_request,
+    service_one,
+    mocker,
+    mock_get_free_sms_fragment_limit,
+    mock_get_letter_rates,
+    mock_get_sms_rate,
+    channel,
+    expected_first_para,
+    expected_legend,
+    initial_permissions,
+    expected_initial_value,
+    posted_value,
+    expected_updated_permissions,
+):
+    mocked_update_service = mocker.patch("app.service_api_client.update_service", return_value=service_one)
+    mocked_get_reply_to_email_addresses = mocker.patch(
+        "app.service_api_client.get_reply_to_email_addresses", return_value=[]
+    )
+
+    service_one["permissions"] = initial_permissions
+
+    page = client_request.get(
+        "main.service_set_channel",
+        service_id=service_one["id"],
+        channel=channel,
+    )
+
+    assert normalize_spaces(page.select_one("main p").text) == expected_first_para
+    assert normalize_spaces(page.select_one("legend").text) == expected_legend
+
+    assert page.select_one("input[checked]")["value"] == expected_initial_value
+    assert len(page.select("input[checked]")) == 1
+
+    client_request.post(
+        "main.service_set_channel",
+        service_id=service_one["id"],
+        channel=channel,
+        _data={"enabled": posted_value},
+        _expected_redirect=url_for(
+            "main.service_settings",
+            service_id=service_one["id"],
+        ),
+    )
+
+    assert set(mocked_update_service.call_args[1]["permissions"]) == set(expected_updated_permissions)
+    assert mocked_update_service.call_args[0][0] == service_one["id"]
+
+    # in cases where this *was* called we will have "failed" much earlier in the test
+    assert mocked_get_reply_to_email_addresses.mock_calls == []

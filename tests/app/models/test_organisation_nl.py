@@ -2,6 +2,7 @@ import pytest
 
 from app.models.organisation import Organisation
 from tests import organisation_json
+from tests.conftest import ORGANISATION_ID, SERVICE_ONE_ID, SERVICE_TWO_ID
 
 
 @pytest.mark.parametrize(
@@ -33,13 +34,15 @@ def test_organisation_json_without_a_letter_provider_field_sends_letters_with_pi
 def test_set_letter_provider_clears_the_organisations_cached_services(notify_admin, mocker):
     mocker.patch(
         "app.organisations_client.get_organisation_services",
-        return_value=[{"id": "service-1", "name": "a"}, {"id": "service-2", "name": "b"}],
+        return_value=[{"id": SERVICE_ONE_ID, "name": "a"}, {"id": SERVICE_TWO_ID, "name": "b"}],
     )
     mock_set = mocker.patch("app.organisations_client.set_organisation_letter_provider")
-    organisation = Organisation(organisation_json(id_="org-1"))
+    organisation = Organisation(organisation_json(id_=ORGANISATION_ID))
 
     organisation.set_letter_provider(provider="pingen", updated_by_id="user-1")
 
     mock_set.assert_called_once_with(
-        "org-1", {"provider": "pingen", "updated_by_id": "user-1"}, cached_service_ids=["service-1", "service-2"]
+        ORGANISATION_ID,
+        {"provider": "pingen", "updated_by_id": "user-1"},
+        cached_service_ids=[SERVICE_ONE_ID, SERVICE_TWO_ID],
     )

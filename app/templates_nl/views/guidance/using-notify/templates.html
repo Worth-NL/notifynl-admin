@@ -1,6 +1,7 @@
 {% extends "content_template.html" %}
 
 {% from "components/service-link.html" import service_link %}
+{% from "components/govuk-page-header.html" import govuk_page_header %}
 
 {# Used by the content_template.html layout, prefixes the "navigation" accessible name #}
 {% set navigation_label_prefix = 'Notify gebruiken' %}
@@ -11,7 +12,7 @@
 
 {% block content_column_content %}
 
-  <h1 class="heading-large">Sjablonen</h1>
+  {{ govuk_page_header('Sjablonen') }}
 
   <p class="govuk-body">Om een e-mail, sms of brief te versturen met Notify, moet u een herbruikbaar berichtsjabloon toevoegen.</p>
 

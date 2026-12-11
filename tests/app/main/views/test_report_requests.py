@@ -2,6 +2,7 @@ import json
 import uuid
 from io import BytesIO
 
+import pytest
 from flask import url_for
 from notifications_python_client.errors import HTTPError
 
@@ -49,7 +50,7 @@ def test_report_request_download_when_report_does_not_exist(client_request, fake
 
 
 def test_report_request_download_for_wrong_user(client_request, mocker):
-    request = create_report_request(service_id=SERVICE_ONE_ID, user_id=uuid.uuid4())
+    request = create_report_request(service_id=SERVICE_ONE_ID, user_id=str(uuid.uuid4()))
     mocker.patch("app.report_request_api_client.get_report_request", return_value={"data": request})
 
     client_request.get(
@@ -72,13 +73,15 @@ def test_report_request_download_when_report_is_in_wrong_status(client_request, 
     )
 
 
+@pytest.mark.parametrize("updated_at", (None, "2026-10-12T14:56:49.702856+00:00"))
 def test_report_request_renders_preparing_template_if_report_in_progress(
-    client_request, fake_uuid, mocker, mock_get_service_data_retention
+    client_request, fake_uuid, updated_at, mocker, mock_get_service_data_retention
 ):
     request = create_report_request(
         user_id=fake_uuid,
         status="in_progress",
         parameter={"notification_type": "sms", "notification_status": "sending"},
+        updated_at=updated_at,
     )
     mocker.patch("app.report_request_api_client.get_report_request", return_value={"data": request})
 
@@ -148,7 +151,7 @@ def test_report_request_renders_unavailable_template_if_report_not_found(client_
 
 
 def test_report_request_raises_403_for_unauthorized_user(client_request, mocker):
-    request = create_report_request(user_id=uuid.uuid4(), status="in_progress")
+    request = create_report_request(user_id=str(uuid.uuid4()), status="in_progress")
     mocker.patch("app.report_request_api_client.get_report_request", return_value={"data": request})
 
     response = client_request.get_response(
@@ -226,7 +229,7 @@ def test_report_ready_redirects_to_report_request_if_report_not_found(client_req
 
 
 def test_report_ready_raises_403_for_unauthorized_user(client_request, mocker):
-    request = create_report_request(user_id=uuid.uuid4(), status="stored")
+    request = create_report_request(user_id=str(uuid.uuid4()), status="stored")
     mocker.patch("app.report_request_api_client.get_report_request", return_value={"data": request})
     mocker.patch.object(ReportRequest, "exists_in_s3", return_value=True)
 

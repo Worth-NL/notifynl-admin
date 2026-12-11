@@ -1,5 +1,6 @@
 {% extends "content_template.html" %}
 {% from "components/content-metadata.html" import content_metadata %}
+{% from "components/govuk-page-header.html" import govuk_page_header %}
 
 {% block per_page_title %}
 Toegankelijkheidsverklaring
@@ -7,7 +8,7 @@ Toegankelijkheidsverklaring
 
 {% block content_column_content %}
 
-<h1 class="heading-large">Toegankelijkheidsverklaring</h1>
+{{ govuk_page_header('Toegankelijkheidsverklaring') }}
 
 {{ content_metadata(
 data={
@@ -36,7 +37,7 @@ data={
   We hebben de tekst van de website ook zo eenvoudig mogelijk gemaakt om te begrijpen.
 </p>
 
-<h2 class="heading-medium" id="how-accessible-this-website-is">Hoe toegankelijk deze website is</h2>
+<h2 class="govuk-heading-m" id="how-accessible-this-website-is">Hoe toegankelijk deze website is</h2>
 
 <p class="govuk-body">
   We weten dat sommige onderdelen van deze website niet volledig toegankelijk zijn.
@@ -47,7 +48,7 @@ data={
   spaties aan in e-mails wanneer je ze bekijkt in Microsoft Outlook.
 </p>
 
-<h2 class="heading-medium" id="reporting-accessibility-problems">Toegankelijkheidsproblemen met deze website melden</h2>
+<h2 class="govuk-heading-m" id="reporting-accessibility-problems">Toegankelijkheidsproblemen met deze website melden</h2>
 
 <p class="govuk-body">
   We willen de toegankelijkheid van deze website voortdurend verbeteren. Als je problemen vindt die niet op deze pagina
@@ -55,17 +56,17 @@ data={
     href="{{ url_for('main.support') }}">neem contact op met het Notify-team</a>.
 </p>
 
-<h3 class="heading-small" id="non-compliance">Niet-naleving van de toegankelijkheidsregels</h3>
+<h3 class="govuk-heading-s" id="non-compliance">Niet-naleving van de toegankelijkheidsregels</h3>
 
 <p class="govuk-body">
   De volgende inhoud op de Notify-website is niet conform de WCAG versie 2.2 AA-standaard:
 </p>
 
-<h3 class="heading-small" id="pdfs-documents">
+<h3 class="govuk-heading-s" id="pdfs-documents">
   PDF’s en andere documenten
 </h3>
 
-<h3 class="heading-small" id="emails">
+<h3 class="govuk-heading-s" id="emails">
   E-mails
 </h3>
 
@@ -73,7 +74,7 @@ data={
   De NVDA-schermlezer kondigt extra spaties aan in e-mails wanneer ze worden bekeken in Microsoft Outlook.
 </p>
 
-<h2 class="heading-medium" id="how-we-tested-this-service">
+<h2 class="govuk-heading-m" id="how-we-tested-this-service">
   Hoe we deze dienst hebben getest
 </h2>
 

@@ -4,6 +4,7 @@ from typing import Any
 from markupsafe import Markup
 from notifications_utils.interruptible_io import InterruptibleIterableMixin
 from notifications_utils.letter_timings import LetterTimings, letter_can_be_cancelled
+from notifications_utils.recipient_validation.phone_number import PhoneNumber
 from notifications_utils.template import (
     LetterPreviewTemplate,
     SMSBodyPreviewTemplate,
@@ -22,26 +23,26 @@ from app.utils.templates import EmailPreviewTemplate
 class Notification(JSONModel):
     to: str
     recipient: str
-    template: Any
-    sent_at: datetime
+    template: dict
+    sent_at: datetime | None
     created_at: datetime
-    created_by: Any
-    updated_at: datetime
-    job_row_number: int
-    service: Any
+    created_by: dict | None
+    updated_at: datetime | None
+    job_row_number: int | None
+    service: str
     template_version: int
-    postage: str
+    postage: str | None
     notification_type: str
-    reply_to_text: str
-    client_reference: str
-    created_by_name: str
-    created_by_email_address: str
-    job_name: str
-    api_key_name: str
-    detailed_status_code: str
-    messagebox_stadium: str
-    messagebox_failure_reason: str
-    print_provider: str  # [NotifyNL] the print provider that accepted a letter
+    reply_to_text: str | None
+    client_reference: str | None
+    created_by_name: str | None
+    created_by_email_address: str | None
+    job_name: str | None
+    api_key_name: str | None
+    detailed_status_code: str | None
+    messagebox_stadium: str | None
+    messagebox_failure_reason: str | None
+    print_provider: str | None  # [NotifyNL] the print provider that accepted a letter
 
     __sort_attribute__ = "created_at"
 
@@ -157,9 +158,23 @@ class Notification(JSONModel):
     def finished(self):
         return self.status in (DELIVERED_STATUSES + FAILURE_STATUSES)
 
+    @property
+    def rate_multiplier(self) -> int | None:
+        if self.template["template_type"] != "sms":
+            return None
+        if self.status == "technical-failure":
+            return None
+        return PhoneNumber(self.to).get_international_phone_info().rate_multiplier
+
+    @property
+    def fragment_count(self) -> int | None:
+        if self.template["template_type"] != "sms":
+            return None
+        return SMSBodyPreviewTemplate(self.template, self.personalisation).fragment_count
+
 
 class APINotification(Notification):
-    key_name: str
+    key_name: str | None
 
     @property
     def status(self):

@@ -1,4 +1,5 @@
 {% extends "content_template.html" %}
+{% from "components/govuk-page-header.html" import govuk_page_header %}
 
 {# Used by the content_template.html layout, prefixes the "navigation" accessible name #}
 {% set navigation_label_prefix = 'NotifyNL gebruiken' %}
@@ -9,14 +10,14 @@
 
 {% block content_column_content %}
 
-  <h1 class="heading-large">Proefmodus</h1>
+  {{ govuk_page_header('Proefmodus') }}
 
   <p class="govuk-body">Wanneer je een nieuwe dienst toevoegt, start deze in proefmodus.</p>
   <p class="govuk-body">Zolang je dienst in proefmodus staat, kun je alleen berichten sturen naar jezelf en je teamleden.</p>
   <p class="govuk-body">Er is een dagelijkse limiet van {{ email_and_sms_daily_limit | message_count('email') }} en {{ email_and_sms_daily_limit | message_count('sms') }}.</p>
   <p class="govuk-body">Je kunt geen brieven versturen in proefmodus, maar je kunt nog steeds briefsjablonen maken en brieven uploaden om te zien hoe het werkt.</p>
 
-  <h2 class="heading-medium" id="how-to-switch-off-trial-mode">Hoe je proefmodus uitschakelt</h2>
+  <h2 class="govuk-heading-m" id="how-to-switch-off-trial-mode">Hoe je proefmodus uitschakelt</h2>
 
   {% if current_service and current_service.trial_mode %}
   <p class="govuk-body">Voltooi de taken op de pagina <a class="govuk-link govuk-link--no-visited-state" href="{{ url_for('main.request_to_go_live', service_id=current_service.id) }}">Maak je dienst live</a>.</p>

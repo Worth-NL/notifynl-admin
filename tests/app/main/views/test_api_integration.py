@@ -5,7 +5,7 @@ import pytest
 from flask import url_for
 from freezegun import freeze_time
 
-from tests import generate_uuid, validate_route_permission
+from tests import api_key_json, generate_uuid, validate_route_permission
 from tests.conftest import SERVICE_ONE_ID, create_notifications, create_user, normalize_spaces
 
 
@@ -296,7 +296,7 @@ def test_api_documentation_page_should_redirect(
     )
 
 
-def test_should_show_empty_api_keys_page(
+def test_api_keys_page_empty_when_no_api_keys_set_up(
     client_request,
     api_user_active,
     mock_login,
@@ -309,11 +309,12 @@ def test_should_show_empty_api_keys_page(
 
     assert "You have not created any API keys yet" in page.text
     assert "Create an API key" in page.text
+    assert not page.select(".govuk-notification-banner")
     mock_get_no_api_keys.assert_called_once_with(SERVICE_ONE_ID)
 
 
-@freeze_time("2026-09-14 12:00")
-def test_should_show_api_keys_page(
+@freeze_time("2026-10-21 12:00")
+def test_api_keys_page_shows_api_keys_with_creation_and_usage_info(
     client_request,
     mock_get_api_keys,
     fake_uuid,
@@ -336,20 +337,89 @@ def test_should_show_api_keys_page(
     )
 
     page = client_request.get("main.api_keys", service_id=SERVICE_ONE_ID)
-    revoke_link = page.select_one("ul li a.govuk-link.govuk-link--destructive")
 
+    # show banner reminding users to rotate an API key
+    assert normalize_spaces(page.select_one(".govuk-notification-banner").text) == (
+        "Rotate your API key "
+        "Your API key is more than 12 months old. "
+        "Rotate this key at least once a year or remove it if you no longer need it."
+    )
+
+    # fmt: off
+    # show list of api keys, who created them, and when they were last used
     assert [normalize_spaces(item.text) for item in page.select("ul.api-key-list li")] == [
         (
-            "another key name Revoked yesterday at midday Test – "
-            "pretends to send messages Created by Test User 12 days ago"
+            "another key name "
+            "Revoked yesterday at midday "
+            "Test – pretends to send messages "
+            "Created by Test User 12 days ago "
+            "Not used in the last 6 days"
         ),
-        ("some key name Revoke some key name API key Live – sends to anyone Created by Test User 2 hours ago"),
         (
-            "third key Revoke third key API key Team and guest list – "
-            "limits who you can send to Created by an archived user 2 years ago"
+            "some key name "
+            "Revoke some key name "
+            "API key Live – sends to anyone "
+            "Created by Test User today "
+            "Never used"
+        ),
+        (
+            "third key "
+            "Revoke third key "
+            "API key Team and guest list – limits who you can send to "
+            "Created by an archived user 2 years ago "
+            "Last used today"
+        ),
+    ]
+    # fmt: on
+
+    # Check the correct datetime metadata is on the keys
+    assert [
+        tuple(
+            (normalize_spaces(time_element), time_element["datetime"], time_element.get("title", None))
+            for time_element in key.select("time")
+        )
+        for key in page.select("ul.api-key-list li")
+    ] == [
+        (
+            # Created
+            (
+                "12 days ago",
+                "2026-10-09 12:00:00+00:00",
+                "2026-10-09 12:00:00+00:00",
+            ),
+            # Not used in the last…
+            (
+                "6 days",
+                "6d",
+                None,
+            ),
+        ),
+        (
+            # Created
+            (
+                "today",
+                "2026-10-21 10:00:00+00:00",
+                "2026-10-21 10:00:00+00:00",
+            ),
+            # Never used
+        ),
+        (
+            # Created
+            (
+                "2 years ago",
+                "2024-04-04 04:04:04+00:00",
+                "2024-04-04 04:04:04+00:00",
+            ),
+            # Last used
+            (
+                "today",
+                "2026-10-21",
+                "2026-10-21",
+            ),
         ),
     ]
 
+    revoke_link = page.select_one("ul li a.govuk-link.govuk-link--destructive")
     assert normalize_spaces(revoke_link.text) == "Revoke some key name API key"
     assert revoke_link["href"] == url_for(
         "main.revoke_api_key",
@@ -358,6 +428,67 @@ def test_should_show_api_keys_page(
     )
 
     mock_get_api_keys.assert_called_once_with(SERVICE_ONE_ID)
+
+
+@freeze_time("2027-10-25 12:00")
+def test_api_keys_page_with_multiple_old_keys(
+    client_request,
+    mock_get_api_keys,
+    fake_uuid,
+    mock_get_users_by_service,
+    api_user_active,
+    mocker,
+):
+    page = client_request.get("main.api_keys", service_id=SERVICE_ONE_ID)
+
+    assert normalize_spaces(page.select_one(".govuk-notification-banner").text) == (
+        "Rotate your API keys "
+        "You have 2 API keys that are more than 12 months old. "
+        "Rotate these keys at least once a year or remove any you no longer need."
+    )
+    mock_get_api_keys.assert_called_once_with(SERVICE_ONE_ID)
+
+
+@freeze_time("2027-10-25 12:00")
+@pytest.mark.parametrize(
+    "expiry_date",
+    (
+        # Just revoked
+        "2027-10-20 11:59",
+        # Right now it’s not possible for keys to have future expiry dates, but
+        # just in case this is something we do in the future, let’s test for it
+        # here
+        "2027-10-20 12:01",
+    ),
+)
+def test_api_keys_page_with_just_revoked_key(
+    client_request,
+    mock_get_api_keys,
+    fake_uuid,
+    mock_get_users_by_service,
+    api_user_active,
+    mocker,
+    expiry_date,
+):
+    mocker.patch(
+        "app.models.api_key.api_key_api_client.get_api_keys",
+        return_value={
+            "apiKeys": [
+                api_key_json(
+                    id_=fake_uuid,
+                    name="some key name",
+                    key_type="normal",
+                    created_by=fake_uuid,
+                    created_at="2020-10-20 00:00",  # a long time ago
+                    expiry_date=expiry_date,
+                    last_used=None,
+                ),
+            ]
+        },
+    )
+    page = client_request.get("main.api_keys", service_id=SERVICE_ONE_ID)
+
+    assert not page.select_one(".govuk-notification-banner")
 
 
 @pytest.mark.parametrize(

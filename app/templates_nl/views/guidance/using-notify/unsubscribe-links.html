@@ -1,5 +1,6 @@
 {% extends "content_template.html" %}
 {% from "components/service-link.html" import service_link %}
+{% from "components/govuk-page-header.html" import govuk_page_header %}
 
 {# Used by the content_template.html layout, prefixes the "navigation" accessible name #}
 {% set navigation_label_prefix = 'Notify gebruiken' %}
@@ -10,7 +11,7 @@
 
 {% block content_column_content %}
 
-  <h1 class="heading-large">Afmeldlinks</h1>
+  {{ govuk_page_header('Afmeldlinks') }}
 
   <p class="govuk-body">U moet mensen de mogelijkheid geven om zich af te melden voor abonnementsemails, anders kunnen zij u melden voor het versturen van spam.</p>
   <p class="govuk-body">Met NotifyNL kunt u:</p>

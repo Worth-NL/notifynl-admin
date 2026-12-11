@@ -137,6 +137,8 @@ class HeaderNavigation(Navigation):
             "platform_admin_update_email_branding",
             "platform_admin_view_email_branding",
             "update_letter_branding",
+            "platform_admin_archive_letter_branding",
+            "platform_admin_confirm_archive_letter_branding",
             "user_information",
             "view_provider",
             "view_providers",
@@ -365,7 +367,7 @@ class MainNavigation(Navigation):
             "org_member_make_service_live_start",
         },
         "make-your-service-live": {
-            "confirm_service_is_unique",
+            "confirm_service_name",
             "estimate_usage",
             "request_to_go_live",
             "service_agreement",

@@ -6,11 +6,13 @@ from unittest.mock import Mock
 import pytest
 from flask import url_for
 from flask_login import current_user
+from freezegun import freeze_time
 from notifications_python_client.errors import HTTPError
 
 import app
 from app.constants import SERVICE_JOIN_REQUEST_APPROVED, SERVICE_JOIN_REQUEST_REJECTED
 from app.formatters import format_date_short
+from app.models.user import User
 from app.utils.user import is_gov_user
 from app.utils.user_permissions import (
     permission_mappings,
@@ -27,6 +29,7 @@ from tests.conftest import (
     create_active_user_manage_template_permissions,
     create_active_user_view_permissions,
     create_active_user_with_permissions,
+    create_service_one_admin,
     create_service_one_user,
     create_user,
     normalize_spaces,
@@ -45,7 +48,8 @@ from tests.conftest import (
                 "Can See dashboard "
                 "Can Send messages "
                 "Can Add and edit templates "
-                "Can Manage API integration"
+                "Can Manage API integration "
+                "This person has never signed in"
             ),
             (
                 "ZZZZZZZZ zzzzzzz@example.gov.uk "
@@ -54,6 +58,7 @@ from tests.conftest import (
                 "Cannot Send messages "
                 "Cannot Add and edit templates "
                 "Cannot Manage API integration "
+                "This person has never signed in "
                 "Change details for ZZZZZZZZ zzzzzzz@example.gov.uk"
             ),
         ),
@@ -65,7 +70,8 @@ from tests.conftest import (
                 "Cannot See dashboard "
                 "Cannot Send messages "
                 "Cannot Add and edit templates "
-                "Cannot Manage API integration"
+                "Cannot Manage API integration "
+                "This person has never signed in"
             ),
             (
                 "ZZZZZZZZ zzzzzzz@example.gov.uk "
@@ -73,7 +79,8 @@ from tests.conftest import (
                 "Can See dashboard "
                 "Cannot Send messages "
                 "Cannot Add and edit templates "
-                "Cannot Manage API integration"
+                "Cannot Manage API integration "
+                "This person has never signed in"
             ),
         ),
         (
@@ -84,7 +91,8 @@ from tests.conftest import (
                 "Can See dashboard "
                 "Cannot Send messages "
                 "Cannot Add and edit templates "
-                "Cannot Manage API integration"
+                "Cannot Manage API integration "
+                "This person has never signed in"
             ),
             (
                 "ZZZZZZZZ zzzzzzz@example.gov.uk "
@@ -92,7 +100,8 @@ from tests.conftest import (
                 "Can See dashboard "
                 "Cannot Send messages "
                 "Cannot Add and edit templates "
-                "Cannot Manage API integration"
+                "Cannot Manage API integration "
+                "This person has never signed in"
             ),
         ),
         (
@@ -103,7 +112,8 @@ from tests.conftest import (
                 "Can See dashboard "
                 "Cannot Send messages "
                 "Can Add and edit templates "
-                "Cannot Manage API integration"
+                "Cannot Manage API integration "
+                "This person has never signed in"
             ),
             (
                 "ZZZZZZZZ zzzzzzz@example.gov.uk "
@@ -111,7 +121,8 @@ from tests.conftest import (
                 "Can See dashboard "
                 "Cannot Send messages "
                 "Cannot Add and edit templates "
-                "Cannot Manage API integration"
+                "Cannot Manage API integration "
+                "This person has never signed in"
             ),
         ),
         (
@@ -122,7 +133,8 @@ from tests.conftest import (
                 "Can See dashboard "
                 "Cannot Send messages "
                 "Can Add and edit templates "
-                "Cannot Manage API integration"
+                "Cannot Manage API integration "
+                "This person has never signed in"
             ),
             (
                 "ZZZZZZZZ zzzzzzz@example.gov.uk "
@@ -130,7 +142,8 @@ from tests.conftest import (
                 "Can See dashboard "
                 "Cannot Send messages "
                 "Cannot Add and edit templates "
-                "Cannot Manage API integration"
+                "Cannot Manage API integration "
+                "This person has never signed in"
             ),
         ),
     ],
@@ -151,14 +164,14 @@ def test_should_show_overview_page(
     other_user = copy.deepcopy(active_user_view_permissions)
     other_user["email_address"] = "zzzzzzz@example.gov.uk"
     other_user["name"] = "ZZZZZZZZ"
-    other_user["id"] = "zzzzzzzz-zzzz-zzzz-zzzz-zzzzzzzzzzzz"
+    other_user["id"] = str(uuid.UUID(version=4, bytes=b"zzzzzzzzzzzzzzzz"))
 
     existing_user = copy.deepcopy(active_user_view_permissions)
     # This should be further down the alphabet than all the invited users,
     # who have email addresses which look like user_0@testnotify.gov.uk.
     # This forces Python to do more sorting.
     existing_user["email_address"] = "user_z@testnotify.gov.uk"
-    existing_user["id"] = uuid.uuid4()
+    existing_user["id"] = str(uuid.uuid4())
 
     mock_get_users = mocker.patch(
         "app.models.user.Users._get_items",
@@ -230,7 +243,6 @@ def test_manage_users_shows_add_team_member_banner(
     other_user_emails,
 ):
     current_user = create_user(
-        id=uuid.uuid4(),
         email_address=current_user_email,
         services=[SERVICE_ONE_ID],
         permissions={SERVICE_ONE_ID: ["manage_service"]},
@@ -240,7 +252,6 @@ def test_manage_users_shows_add_team_member_banner(
 
     for email in other_user_emails:
         other_user = create_user(
-            id=uuid.uuid4(),
             email_address=email,
             services=[SERVICE_ONE_ID],
             permissions={SERVICE_ONE_ID: ["manage_service"]},
@@ -290,7 +301,7 @@ def test_should_show_change_details_link(
     current_user = active_user_with_permissions
 
     other_user = active_caseworking_user
-    other_user["id"] = uuid.uuid4()
+    other_user["id"] = str(uuid.uuid4())
     other_user["email_address"] = "zzzzzzz@example.gov.uk"
     other_user["state"] = state
 
@@ -369,7 +380,7 @@ def test_should_show_caseworker_on_overview_page(
     current_user = active_user_view_permissions
 
     other_user = active_caseworking_user
-    other_user["id"] = uuid.uuid4()
+    other_user["id"] = str(uuid.uuid4())
     other_user["email_address"] = "zzzzzzz@example.gov.uk"
 
     mocker.patch(
@@ -390,7 +401,8 @@ def test_should_show_caseworker_on_overview_page(
         "Can See dashboard "
         "Cannot Send messages "
         "Cannot Add and edit templates "
-        "Cannot Manage API integration"
+        "Cannot Manage API integration "
+        "This person has never signed in"
     )
     # [1:5] are invited users
     assert normalize_spaces(page.select(".user-list-item")[6].text) == (
@@ -399,7 +411,8 @@ def test_should_show_caseworker_on_overview_page(
         "Cannot See dashboard "
         "Can Send messages "
         "Cannot Add and edit templates "
-        "Cannot Manage API integration"
+        "Cannot Manage API integration "
+        "This person has never signed in"
     )
 
 
@@ -481,14 +494,14 @@ def test_download_csv_of_users(
     response = client_request.get_response("main.manage_users_download", service_id=SERVICE_ONE_ID)
 
     assert response.get_data(as_text=True) == (
-        'Email address,Name,"Manage settings, team and usage",See dashboard,Send messages,Add and edit templates,Manage API integration,Sign in method\r\n'  # noqa: E501
-        "caseworker@example.gov.uk,Test User,No,No,Yes,No,No,Text message code\r\n"
-        "test@user.gov.uk,Test User With Permissions,No,Yes,No,No,No,Text message code\r\n"
-        "user_0@testnotify.gov.uk,(invited),Yes,Yes,Yes,No,Yes,Text message code\r\n"
-        "user_1@testnotify.gov.uk,(invited),Yes,Yes,Yes,No,Yes,Text message code\r\n"
-        "user_2@testnotify.gov.uk,(invited),Yes,Yes,Yes,No,Yes,Text message code\r\n"
-        "user_3@testnotify.gov.uk,(invited),Yes,Yes,Yes,No,Yes,Text message code\r\n"
-        "user_4@testnotify.gov.uk,(invited),Yes,Yes,Yes,No,Yes,Text message code\r\n"
+        'Email address,Name,"Manage settings, team and usage",See dashboard,Send messages,Add and edit templates,Manage API integration,Sign in method,Service name,Organisation name\r\n'  # noqa: E501
+        "caseworker@example.gov.uk,Test User,No,No,Yes,No,No,Text message code,service one,\r\n"
+        "test@user.gov.uk,Test User With Permissions,No,Yes,No,No,No,Text message code,service one,\r\n"
+        "user_0@testnotify.gov.uk,(invited),Yes,Yes,Yes,No,Yes,Text message code,service one,\r\n"
+        "user_1@testnotify.gov.uk,(invited),Yes,Yes,Yes,No,Yes,Text message code,service one,\r\n"
+        "user_2@testnotify.gov.uk,(invited),Yes,Yes,Yes,No,Yes,Text message code,service one,\r\n"
+        "user_3@testnotify.gov.uk,(invited),Yes,Yes,Yes,No,Yes,Text message code,service one,\r\n"
+        "user_4@testnotify.gov.uk,(invited),Yes,Yes,Yes,No,Yes,Text message code,service one,\r\n"
     )
 
     client_request.login(active_user_view_permissions)
@@ -496,6 +509,21 @@ def test_download_csv_of_users(
         "main.manage_users_download",
         service_id=SERVICE_ONE_ID,
         _expected_status=403,
+    )
+
+
+def test_download_csv_of_users_includes_organisation_name(
+    client_request,
+    mock_get_invites_for_service,
+    mock_get_users_by_service,
+    mock_get_service_organisation,
+):
+    response = client_request.get_response("main.manage_users_download", service_id=SERVICE_ONE_ID)
+
+    assert response.get_data(as_text=True).splitlines()[1] == (
+        "notify@digital.cabinet-office.gov.uk,Test User,"
+        "Yes,Yes,Yes,Yes,Yes,Text message code,"
+        "service one,Test organisation"
     )
 
 
@@ -571,7 +599,53 @@ def test_manage_users_page_shows_member_auth_type_if_service_has_email_auth_acti
     if service_has_email_auth:
         service_one["permissions"].append("email_auth")
     page = client_request.get("main.manage_users", service_id=service_one["id"])
-    assert bool(page.select_one(".tick-cross__hint")) == displays_auth_type
+    hint_text = normalize_spaces(page.select_one(".tick-cross__hint").text)
+    if displays_auth_type:
+        assert hint_text == "Signs in with a text message code (this person has never signed in)"
+    else:
+        assert hint_text == "This person has never signed in"
+
+
+@freeze_time("2026-11-05 12:12:12")
+def test_manage_users_shows_last_logged_in_date_when_service_does_not_have_email_auth_enabled(
+    client_request,
+    service_one,
+    mock_get_invites_for_service,
+    mock_get_template_folders,
+    mocker,
+):
+    user_one = create_service_one_admin(email_address="1@gov.uk", logged_in_at="2022-08-18 10:31:58.065679")
+    user_two = create_service_one_user(email_address="2@gov.uk", logged_in_at="2026-01-18 10:31:58.065679")
+    mocker.patch("app.models.user.Users._get_items", return_value=[user_one, user_two])
+
+    page = client_request.get("main.manage_users", service_id=service_one["id"])
+    sign_in_hint_text = page.select(".tick-cross__hint")
+
+    assert normalize_spaces(sign_in_hint_text[0]) == "Last signed in 4 years ago"
+    assert normalize_spaces(sign_in_hint_text[1]) == "Last signed in 10 months ago"
+
+
+@freeze_time("2026-11-05 12:12:12")
+def test_manage_users_shows_last_logged_in_date_when_service_has_email_auth_enabled(
+    client_request,
+    service_one,
+    mock_get_invites_for_service,
+    mock_get_template_folders,
+    mocker,
+):
+    service_one["permissions"].append("email_auth")
+
+    user_one = create_service_one_admin(email_address="1@gov.uk", logged_in_at="2022-08-18 10:31:58.065679")
+    user_two = create_service_one_user(email_address="2@gov.uk", logged_in_at="2026-01-18 10:31:58.065679")
+    mocker.patch("app.models.user.Users._get_items", return_value=[user_one, user_two])
+
+    page = client_request.get("main.manage_users", service_id=service_one["id"])
+    sign_in_hint_text = page.select(".tick-cross__hint")
+
+    # There's a newline character before the closing ")" which the tests need to account for, but when viewed on the
+    # page this doesn't show, so visually appears as "ago)"
+    assert normalize_spaces(sign_in_hint_text[0]) == "Signs in with a text message code (last signed in 4 years ago )"
+    assert normalize_spaces(sign_in_hint_text[1]) == "Signs in with a text message code (last signed in 10 months ago )"
 
 
 def test_manage_users_page_does_not_link_to_user_profile_page_if_not_platform_admins(
@@ -756,6 +830,29 @@ def test_should_not_show_page_for_non_team_member(
         user_id=USER_ONE_ID,
         _expected_status=404,
     )
+
+
+@freeze_time("2025-07-01 10:59:00.061258")
+@pytest.mark.parametrize(
+    "last_logged_in_at, signed_in_decription",
+    [(None, "This person has never signed in"), ("2025-07-01 10:59:00", "Last signed in Just now")],
+)
+def test_edit_user_permissions_page_shows_last_signed_in_date(
+    client_request,
+    service_one,
+    mock_get_invites_for_service,
+    mock_get_template_folders,
+    mock_get_users_by_service,
+    last_logged_in_at,
+    signed_in_decription,
+    mocker,
+):
+    user_one = create_service_one_admin(email_address="1@gov.uk", logged_in_at=last_logged_in_at)
+    mocker.patch("app.models.service.Service.get_team_member", return_value=User(user_one))
+
+    page = client_request.get("main.edit_user_permissions", service_id=service_one["id"], user_id=user_one["id"])
+
+    assert signed_in_decription in normalize_spaces(page.text)
 
 
 @pytest.mark.parametrize(
@@ -1615,6 +1712,7 @@ def test_cancel_invited_user_doesnt_work_if_user_not_invited_to_this_service(
                 "Can Send messages "
                 "Cannot Add and edit templates "
                 "Can Manage API integration "
+                "This person has never signed in "
                 "Cancel invitation for invited_user@test.gov.uk"
             ),
         ),
@@ -1627,7 +1725,8 @@ def test_cancel_invited_user_doesnt_work_if_user_not_invited_to_this_service(
                 "Cannot See dashboard "
                 "Cannot Send messages "
                 "Cannot Add and edit templates "
-                "Cannot Manage API integration"
+                "Cannot Manage API integration "
+                "This person has never signed in"
             ),
         ),
     ],
@@ -1752,7 +1851,8 @@ def test_manage_user_page_shows_how_many_folders_user_can_view(
     page = client_request.get("main.manage_users", service_id=service_one["id"])
 
     user_div = page.select_one("h2[title='notify@digital.cabinet-office.gov.uk']").parent
-    assert user_div.select_one(".tick-cross__hint:last-child").text.strip() == expected_message
+    assert normalize_spaces(user_div.select(".tick-cross__hint")[0].text) == expected_message
+    assert normalize_spaces(user_div.select(".tick-cross__hint")[1].text) == "This person has never signed in"
 
 
 def test_manage_user_page_doesnt_show_folder_hint_if_service_has_no_folders(
@@ -2410,7 +2510,7 @@ def service_join_request_get_data(request_id, status, mock_requester, status_cha
         "service_id": SERVICE_ONE_ID,
         "created_at": datetime.now(UTC),
         "status": status,
-        "status_changed_at": datetime.now(UTC),
+        "status_changed_at": datetime.now(UTC) if status_changed_by else None,
         "status_changed_by": (
             {
                 "id": status_changed_by.get("id"),

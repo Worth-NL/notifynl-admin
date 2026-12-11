@@ -600,7 +600,7 @@ def test_create_file_redirects_to_manage_files_page(
             template_id=fake_uuid,
         ),
     ]
-    assert normalize_spaces(page.select_one("form .govuk-button")) == "Add to template"
+    assert normalize_spaces(page.select_one("form .govuk-button")) == "Attach to template"
     assert page.select_one("form").get("method") == "post"
     assert (
         page.select_one("form").get("action")
@@ -608,6 +608,65 @@ def test_create_file_redirects_to_manage_files_page(
     )
 
 
+@pytest.mark.parametrize(
+    "file_contents",
+    (
+        b"                            ",
+        b"number,colour\none, blue\ntwo,red\nthree,turquoise\n",
+    ),
+)
+def test_files_are_not_mutated_by_form(
+    caplog,
+    client_request,
+    service_one,
+    fake_uuid,
+    test_template_email_files_data,
+    mocker,
+    active_user_with_permissions,
+    mock_update_service,
+    mock_get_service_email_template,
+    file_contents,
+):
+    service_one["contact_link"] = "htttps://example.gov.uk"
+    active_user_with_permissions["permissions"][SERVICE_ONE_ID] = ["view_activity", "manage_templates"]
+    client_request.login(active_user_with_permissions)
+    file_id = uuid.uuid4()
+    mocker.patch("app.document_download_api_client.file_check_and_antivirus_scan")
+    mocker.patch("app.notify_client.template_email_file_client.TemplateEmailFileClient.create_file")
+    mock_s3 = mocker.patch("app.s3_client.s3_template_email_file_upload_client.utils_s3upload")
+    filename = "some_spreadsheet.csv"
+    mocker.patch(
+        "app.notify_client.template_email_file_client.TemplateEmailFileClient.get_file_by_id",
+        return_value={
+            "data": {
+                "filename": filename,
+                "id": str(file_id),
+                "link_text": None,
+                "retention_period": 78,
+                "validate_users_email": False,
+                "pending": True,
+            }
+        },
+    )
+    file_stream = BytesIO(file_contents)
+    mock_file = FileStorage(stream=file_stream, filename=filename, name="file", content_type="text/csv")
+    client_request.post(
+        "main.upload_template_email_files",
+        service_id=SERVICE_ONE_ID,
+        template_id=fake_uuid,
+        _data={"file": mock_file},
+        _expected_status=302,
+    )
+    assert mock_s3.call_args_list[0][1].get("filedata") == file_contents
+
+
+@pytest.mark.parametrize(
+    "filename",
+    (
+        "tests/spreadsheet_files/excessive/too_many_email_addresses.csv",
+        "tests/spreadsheet_files/excessive/too many email addresses.xlsx",
+    ),
+)
 def test_cannot_upload_file_with_lots_of_email_addresses(
     caplog,
     client_request,
@@ -618,6 +677,7 @@ def test_cannot_upload_file_with_lots_of_email_addresses(
     active_user_with_permissions,
     mock_update_service,
     mock_get_service_email_template,
+    filename,
 ):
     service_one["contact_link"] = "htttps://example.gov.uk"
     active_user_with_permissions["permissions"][SERVICE_ONE_ID] = ["view_activity", "manage_templates"]
@@ -639,7 +699,7 @@ def test_cannot_upload_file_with_lots_of_email_addresses(
         },
     )
 
-    with open("tests/spreadsheet_files/excessive/too_many_email_addresses.csv", "rb") as file:
+    with open(filename, "rb") as file:
         with caplog.at_level(logging.WARNING):
             page = client_request.post(
                 "main.upload_template_email_files",
@@ -658,10 +718,7 @@ def test_cannot_upload_file_with_lots_of_email_addresses(
         "Your file contains too many email addresses. If you are trying to upload a list of "
         "recipients go back to your template and choose ‘Get ready to send’"
     )
-    assert (
-        f"Too many email addresses in tests/spreadsheet_files/excessive/too_many_email_addresses.csv uploaded to "
-        f"template {fake_uuid}"
-    ) in caplog.messages
+    assert (f"Too many email addresses in {filename} uploaded to template {fake_uuid}") in caplog.messages
 
 
 def test_make_live_is_post_only(client_request, service_one, fake_uuid):
@@ -739,7 +796,7 @@ def test_make_live_endpoint_calls_update_with_correct_args(
     assert mock_template_update.call_args_list == expected_calls
     assert mock_template_email_file_update.call_args_list == [call(pending=False)]
     assert normalize_spaces(page.select_one("h1.folder-heading")) == "sample template"
-    assert normalize_spaces(page.select_one(".banner-default-with-tick")) == "‘test_file_1.csv’ added to template"
+    assert normalize_spaces(page.select_one(".banner-default-with-tick")) == "‘test_file_1.csv’ attached to template"
 
 
 @pytest.mark.parametrize("pending", [True, False])
@@ -1056,6 +1113,7 @@ def test_upload_file_does_not_update_template_content(
                 "created_by_id": AnyStringMatching(UUID4_REGEX_PATTERN),
                 "retention_period": 26,
                 "validate_users_email": True,
+                "link_text": "one_page_pdf",
             },
         ),
     ]

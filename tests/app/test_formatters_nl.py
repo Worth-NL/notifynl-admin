@@ -1,8 +1,13 @@
+from datetime import UTC, datetime
 from types import SimpleNamespace
 
 import pytest
+from freezegun import freeze_time
 
 from app.overrides_nl.formatters import (
+    format_delta,
+    format_delta_days,
+    format_delta_days_no_ago,
     format_notification_status_text,
     format_notification_type,
     is_letter_delivered_on_acceptance,
@@ -151,3 +156,23 @@ def test_format_notification_status_text_for_a_letter_that_failed_after_being_ma
 )
 def test_is_letter_delivered_on_acceptance(notification, expected):
     assert is_letter_delivered_on_acceptance(notification) is expected
+
+
+@pytest.mark.parametrize(
+    "date, expected_duration, expected_duration_without_tense",
+    (
+        (datetime(2020, 1, 21, tzinfo=UTC), "1 maand geleden", "1 maand"),
+        (datetime(2020, 1, 22, tzinfo=UTC), "4 weken geleden", "4 weken"),
+        (datetime(2020, 1, 26, tzinfo=UTC), "4 weken geleden", "4 weken"),
+        (datetime(2020, 1, 27, tzinfo=UTC), "3 weken geleden", "3 weken"),
+        (datetime(2020, 2, 2, tzinfo=UTC), "3 weken geleden", "3 weken"),
+        (datetime(2020, 2, 3, tzinfo=UTC), "2 weken geleden", "2 weken"),
+        (datetime(2020, 2, 6, tzinfo=UTC), "2 weken geleden", "2 weken"),
+        (datetime(2020, 2, 7, tzinfo=UTC), "13 dagen geleden", "13 dagen"),
+    ),
+)
+@freeze_time("2020-02-20")
+def test_format_delta_units(date, expected_duration, expected_duration_without_tense):
+    assert format_delta(date) == expected_duration
+    assert format_delta_days(date) == expected_duration
+    assert format_delta_days_no_ago(date) == expected_duration_without_tense

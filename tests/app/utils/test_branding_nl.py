@@ -1,4 +1,5 @@
 from unittest.mock import PropertyMock
+from uuid import UUID
 
 import pytest
 
@@ -43,7 +44,11 @@ def test_get_email_choices_org_has_default_branding(
         "app.organisations_client.get_organisation",
         return_value=organisation_json(organisation_type=org_type),
     )
-    mocker.patch("app.models.service.Service.email_branding_id")
+    mocker.patch(
+        "app.models.service.Service.email_branding_id",
+        new_callable=PropertyMock,
+        return_value=str(UUID(version=4, int=1)),
+    )
 
     options = get_email_choices(service)
     assert list(options) == expected_options
@@ -86,11 +91,11 @@ def test_get_email_choices_branding_name_in_use(
     mocker.patch(
         "app.models.service.Service.email_branding_id",
         new_callable=PropertyMock,
-        return_value="some-branding-id",
+        return_value=str(UUID(version=4, int=1)),
     )
     mocker.patch(
         "app.email_branding_client.get_email_branding",
-        return_value=create_email_branding("_id", {"name": branding_name}),
+        return_value=create_email_branding(str(UUID(version=4, int=1)), {"name": branding_name}),
     )
 
     options = get_email_choices(service)
@@ -107,7 +112,7 @@ def test_get_email_choices_branding_name_in_use(
                     "logo": "example_1.png",
                     "name": "Email branding name 1",
                     "text": "Email branding text 1",
-                    "id": "email-branding-1-id",
+                    "id": str(UUID(version=4, int=1)),
                     "colour": "#f00",
                     "brand_type": "org",
                 },
@@ -115,7 +120,7 @@ def test_get_email_choices_branding_name_in_use(
                     "logo": "example_2.png",
                     "name": "Email branding name 2",
                     "text": "Email branding text 2",
-                    "id": "email-branding-2-id",
+                    "id": str(UUID(version=4, int=2)),
                     "colour": "#f00",
                     "brand_type": "org",
                 },
@@ -123,7 +128,7 @@ def test_get_email_choices_branding_name_in_use(
             [
                 ("rijkshuisstijl", "Rijkshuisstijl"),
                 ("rijkshuisstijl_en_org", "Rijkshuisstijl en Test Organisation"),
-                ("email-branding-2-id", "Email branding name 2"),
+                (str(UUID(version=4, int=2)), "Email branding name 2"),
             ],
         ),
         (
@@ -132,14 +137,14 @@ def test_get_email_choices_branding_name_in_use(
                     "logo": "example_1.png",
                     "name": "Rijkshuisstijl en Test Organisation",
                     "text": "test organisation",
-                    "id": "rijkshuisstijl_en_org",
+                    "id": str(UUID(version=4, int=3)),
                     "colour": None,
                     "brand_type": "both",
                 },
             ],
             [
                 ("rijkshuisstijl", "Rijkshuisstijl"),
-                ("rijkshuisstijl_en_org", "Rijkshuisstijl en Test Organisation"),
+                (str(UUID(version=4, int=3)), "Rijkshuisstijl en Test Organisation"),
             ],
         ),
     ),
@@ -162,7 +167,7 @@ def test_current_email_branding_is_not_displayed_in_email_branding_pool_options(
     mocker.patch(
         "app.models.service.Service.email_branding_id",
         new_callable=PropertyMock,
-        return_value="email-branding-1-id",
+        return_value=str(UUID(version=4, int=1)),
     )
 
     mocker.patch("app.models.branding.EmailBrandingPool._get_items", return_value=branding_pool)

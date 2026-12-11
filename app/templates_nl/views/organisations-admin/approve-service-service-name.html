@@ -4,7 +4,7 @@
 {% from "components/form.html" import form_wrapper %}
 {% from "jinja_templates_overrides/components/back-link/macro.html" import govukBackLink %}
 
-{% set title = "Controleer de naam van de dienst" %}
+{% set title = "Naam van de dienst" %}
 
 {% block service_page_title %}
   {{ title }}
@@ -21,11 +21,11 @@
     <div class="govuk-grid-column-five-sixths">
 
       <p class="govuk-body">
-        NotifyNL moet ervoor zorgen dat {{ organisation.name }} zich houdt aan onze <a class="govuk-link govuk-link--no-visited-state" href="{{ url_for('main.terms_of_use') }}" target="_blank">gebruiksvoorwaarden (opent in nieuw tabblad)</a>.
+        Controleer of de dienstnaam beschrijvend is.
       </p>
 
       <p class="govuk-body">
-        We gebruiken de dienstnaam hiervoor.
+        Het moet iets zijn dat het NotifyNL-team makkelijk kan begrijpen.
       </p>
 
       <p class="govuk-body">
@@ -34,7 +34,7 @@
 
       <ul class="govuk-list govuk-list--bullet">
         <li>acroniemen, initialismen of afkortingen bevatten</li>
-        <li>uw eigen naam of de naam van iemand uit uw team bevatten</li>
+        <li>de naam bevatten van teamleden of personen die aan de dienst werken</li>
       </ul>
 
     {% call form_wrapper() %}

@@ -7,7 +7,7 @@ from flask import current_app
 from notifications_utils.safe_string import make_string_safe
 
 from app import asset_fingerprinter, current_user
-from app.models import JSONModel, ModelList
+from app.models import JSONModel, ModelList, UUIDStr
 from app.notify_client.email_branding_client import email_branding_client
 from app.notify_client.letter_branding_client import letter_branding_client
 from app.notify_client.organisations_api_client import organisations_client
@@ -23,10 +23,11 @@ class BrandingSerializedType(TypedDict):
 
 
 class Branding(JSONModel):
-    name: str
+    id: UUIDStr | None
+    name: str | None
     created_by: Any
-    created_at: datetime
-    updated_at: datetime
+    created_at: datetime | None
+    updated_at: datetime | None
 
     __sort_attribute__ = "name"
 
@@ -45,13 +46,13 @@ class Branding(JSONModel):
 
 
 class EmailBranding(Branding):
-    colour: str
-    logo: str
-    alt_text: str
-    text: str
-    brand_type: str
-    height: int
-    alignment: str
+    colour: str | None
+    logo: str | None
+    alt_text: str | None
+    text: str | None
+    brand_type: str | None
+    height: int | None
+    alignment: str | None
 
     NHS_ID = "a7dc4e56-660b-4db7-8cff-12c37b12b5ea"
 
@@ -140,7 +141,7 @@ class EmailBranding(Branding):
 
 
 class LetterBranding(Branding):
-    filename: str
+    filename: str | None
 
     NHS_ID = "2cd354bb-6b85-eda3-c0ad-6b613150459f"
 
@@ -185,6 +186,12 @@ class LetterBranding(Branding):
         if self.created_by:
             return user_api_client.get_user(self.created_by)
         return None
+
+    @property
+    def is_used_by_orgs_or_services(self):
+        orgs_and_services = letter_branding_client.get_orgs_and_services_associated_with_branding(self.id)["data"]
+
+        return len(orgs_and_services["services"]) > 0 or len(orgs_and_services["organisations"]) > 0
 
 
 class AllBranding(ModelList):

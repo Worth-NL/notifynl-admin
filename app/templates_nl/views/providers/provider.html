@@ -1,7 +1,7 @@
 {% extends "withoutnav_template.html" %}
-{% from "components/table.html" import list_table, text_field, optional_text_field %}
 {% from "components/page-header.html" import page_header %}
 {% from "jinja_templates_overrides/components/back-link/macro.html" import govukBackLink %}
+{% from "govuk_frontend_jinja/components/table/macro.html" import govukTable %}
 
 {% block per_page_title %}
   {{ provider_versions[0].display_name }}
@@ -22,40 +22,51 @@
       Er worden slechts de laatste 100 versies getoond.
     </p>
 
-    {% call(item, row_number) list_table(
-        provider_versions,
-        caption='',
-        caption_visible=False,
-        empty_message='Geen geschiedenis beschikbaar voor deze provider',
-        field_headings=['Versie', 'Laatst bijgewerkt', 'Bijgewerkt door', 'Prioriteit', 'Actief', 'Reden'],
-        field_headings_visible=True,
-        give_rows_ids=False,
-      ) %}
+    {% if provider_versions %}
+      {% set table_headers = [
+        { "text": "Versie" },
+        { "text": "Laatst bijgewerkt" },
+        { "text": "Bijgewerkt door" },
+        { "text": "Prioriteit" },
+        { "text": "Actief" },
+        { "text": "Reden" }
+      ] %}
 
-        {{ text_field(item.version) }}
+      {% set table_rows = [] %}
+      {% for item in provider_versions %}
+        {% do table_rows.append([
+          {
+            "text": item.version or ""
+          },
+          {
+            "text": item.updated_at|format_datetime_short if item.updated_at else "Geen"
+          },
+          {
+            "text": item.created_by.name if item.created_by else "Geen"
+          },
+          {
+            "text": item.priority or ""
+          },
+          {
+            "text": item.active or ""
+          },
+          {
+            "text": item.reason or "Niet opgegeven",
+            "classes": "govuk-table__cell--default" if not item.reason
+          }
+        ]) %}
+      {% endfor %}
 
-        {% if item.updated_at %}
-            {{ text_field(item.updated_at|format_datetime_short) }}
-        {% else %}
-            {{ text_field('Geen') }}
-        {% endif %}
-
-        {% if item.created_by %}
-            {{ text_field(item.created_by.name) }}
-        {% else %}
-            {{ text_field('Geen') }}
-        {% endif %}
-
-
-        {{ text_field(item.priority) }}
-
-        {{ text_field(item.active) }}
-
-        {{ optional_text_field(item.reason, default='Niet opgegeven') }}
-
-
-      {% endcall %}
-
+      {{ govukTable({
+        "caption": "Providergeschiedenis",
+        "captionClasses": "govuk-visually-hidden",
+        "classes": "notify-table notify-table--body-small",
+        "head": table_headers,
+        "rows": table_rows
+      }) }}
+    {% else %}
+      <p class="govuk-body no-data">Geen geschiedenis beschikbaar voor deze provider</p>
+    {% endif %}
     </div>
 </div>
 

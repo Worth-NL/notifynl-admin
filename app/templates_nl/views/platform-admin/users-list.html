@@ -3,6 +3,7 @@
 {% from "components/page-footer.html" import page_footer %}
 {% from "govuk_frontend_jinja/components/details/macro.html" import govukDetails %}
 {% from "govuk_frontend_jinja/components/summary-list/macro.html" import govukSummaryList %}
+{% from "components/govuk-page-header.html" import govuk_page_header %}
 
 {% block per_page_title %}
     Gebruikerslijst
@@ -10,9 +11,7 @@
 
 {% block platform_admin_content %}
 
-<h1 class="govuk-heading-l">
-    Exporteren gebruikerslijst
-</h1>
+{{ govuk_page_header('Exporteren gebruikerslijst') }}
 
 <p class="govuk-body">
     Filter en download de lijst met gebruikers.
@@ -79,7 +78,7 @@
 </fieldset>
 {% endcall %}
 
-<h2 class="heading-medium">
+<h2 class="govuk-heading-m">
     Gegevens opgenomen in het rapport
 </h2>
 

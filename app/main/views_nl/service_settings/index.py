@@ -102,7 +102,7 @@ def service_name_change(service_id):
 
     if form.validate_on_submit():
         try:
-            current_service.update(name=form.name.data, confirmed_unique=False, confirmed_service_name=False)
+            current_service.update(name=form.name.data, confirmed_service_name=False)
         except HTTPError as http_error:
             if http_error.status_code == 400 and (
                 error_message := service_api_client.parse_edit_service_http_error(http_error)
@@ -233,6 +233,9 @@ def service_switch_live(service_id):
 
         if not current_service.has_email_templates and not bool(current_service.volume_email):
             permissions_to_remove.append("email")
+
+        if not current_service.has_sms_templates and not bool(current_service.volume_sms):
+            permissions_to_remove.append("sms")
 
         current_service.update_status(live=form.enabled.data, permissions_to_remove=permissions_to_remove)
 

@@ -243,7 +243,7 @@ def test_confirm_service_is_unique_fails_validation(
     error_message,
 ):
     page = client_request.post(
-        "main.confirm_service_is_unique",
+        "main.confirm_service_name",
         service_id=SERVICE_ONE_ID,
         _data={"name": name},
         _expected_status=200,
@@ -251,3 +251,30 @@ def test_confirm_service_is_unique_fails_validation(
 
     assert not mock_update_service.called
     assert error_message in page.select_one(".govuk-error-message").text
+
+
+@pytest.mark.parametrize(
+    "confirmed_service_name, expected_status_text",
+    [
+        (False, "Bevestig de naam van uw service Niet voltooid"),
+        (True, "Bevestig de naam van uw service Voltooid"),
+    ],
+)
+def test_should_check_confirm_service_name_task(
+    client_request,
+    service_one,
+    single_sms_sender,
+    single_reply_to_email_address,
+    mock_get_service_templates,
+    mock_get_users_by_service,
+    mock_get_invites_for_service,
+    mock_get_organisations,
+    confirmed_service_name,
+    expected_status_text,
+):
+    service_one["confirmed_service_name"] = confirmed_service_name
+
+    page = client_request.get("main.request_to_go_live", service_id=SERVICE_ONE_ID)
+    assert page.select_one("h1").text == "Maak uw service live"
+
+    assert normalize_spaces(page.select(".govuk-task-list .govuk-task-list__item")[0].text) == expected_status_text

@@ -1080,10 +1080,6 @@ reason = "Translation issue"
 twin = ["tests/app/main/views/service_settings/test_service_settings_nl.py::test_switch_email_on_from_tasklist_form"]
 
 [[test]]
-nodeid = "tests/app/main/views/service_settings/test_service_settings.py::test_switch_service_channels_on_and_off"
-reason = "Translation issue"
-
-[[test]]
 nodeid = "tests/app/main/views/service_settings/test_service_settings.py::test_switch_service_to_live"
 reason = "NL also sets the messagebox daily limit"
 twin = ["tests/app/main/views/service_settings/test_service_settings_nl.py::test_switch_service_to_live"]
@@ -1272,11 +1268,6 @@ nodeid = "tests/app/main/views/test_api_integration.py::test_letter_notification
 reason = "Translation issue"
 
 [[test]]
-nodeid = "tests/app/main/views/test_api_integration.py::test_should_show_api_keys_page"
-reason = "Translation issue"
-twin = ["tests/app/main/views/test_api_integration_nl.py::test_should_show_api_keys_page_nl"]
-
-[[test]]
 nodeid = "tests/app/main/views/test_api_integration.py::test_should_show_api_page"
 reason = "Translation issue"
 
@@ -1296,10 +1287,6 @@ reason = "Translation issue"
 nodeid = "tests/app/main/views/test_api_integration.py::test_should_show_create_api_key_page"
 reason = "Translation issue"
 twin = ["tests/app/main/views/test_api_integration_nl.py::test_should_show_create_api_key_page"]
-
-[[test]]
-nodeid = "tests/app/main/views/test_api_integration.py::test_should_show_empty_api_keys_page"
-reason = "Translation issue"
 
 [[test]]
 nodeid = "tests/app/main/views/test_api_integration.py::test_should_show_service_retention_on_api_page_with_lots_of_notifications"
@@ -2030,7 +2017,7 @@ reason = "Translation issue - now on test_letters_nl.py"
 twin = ["tests/app/main/views/test_letters_nl.py::test_given_option_to_add_letters_if_allowed"]
 
 [[test]]
-nodeid = "tests/app/main/views/test_make_your_service_live.py::test_confirm_service_is_unique_fails_validation"
+nodeid = "tests/app/main/views/test_make_your_service_live.py::test_confirm_service_name_when_validation_fails"
 reason = "Translation issue"
 twin = ["tests/app/main/views/test_make_your_service_live_nl.py::test_confirm_service_is_unique_fails_validation"]
 
@@ -2082,10 +2069,6 @@ reason = "Missing mock in overriden views"
 
 [[test]]
 nodeid = "tests/app/main/views/test_make_your_service_live.py::test_should_be_able_to_request_to_go_live_with_no_organisation"
-reason = "Missing mock in overriden views"
-
-[[test]]
-nodeid = "tests/app/main/views/test_make_your_service_live.py::test_should_check_confirm_service_is_unique_task"
 reason = "Missing mock in overriden views"
 
 [[test]]
@@ -3232,17 +3215,17 @@ nodeid = "tests/app/main/views/test_templates.py::test_add_template_page_furnitu
 reason = "Translation issue"
 
 [[test]]
-nodeid = "tests/app/main/views/test_templates.py::test_attach_files_button[email-None-Attach files-main.template_email_files-No files added]"
+nodeid = "tests/app/main/views/test_templates.py::test_attach_files_button[email-None-Attach files-main.template_email_files-No files attached]"
 reason = "Translation issue"
 twin = ["tests/app/main/views/test_templates_nl.py::test_attach_files_button_email_translation"]
 
 [[test]]
-nodeid = "tests/app/main/views/test_templates.py::test_attach_files_button[email-email_files1-Manage files-main.template_email_files-1 file added]"
+nodeid = "tests/app/main/views/test_templates.py::test_attach_files_button[email-email_files1-Manage files-main.template_email_files-1 file attached]"
 reason = "Translation issue"
 twin = ["tests/app/main/views/test_templates_nl.py::test_attach_files_button_email_translation"]
 
 [[test]]
-nodeid = "tests/app/main/views/test_templates.py::test_attach_files_button[email-email_files2-Manage files-main.template_email_files-2 files added]"
+nodeid = "tests/app/main/views/test_templates.py::test_attach_files_button[email-email_files2-Manage files-main.template_email_files-2 files attached]"
 reason = "Translation issue"
 twin = ["tests/app/main/views/test_templates_nl.py::test_attach_files_button_email_translation"]
 
@@ -3981,3 +3964,163 @@ twin = ["tests/app/utils/test_templates_nl.py::test_letter_image_renderer_shows_
 [[test]]
 nodeid = "tests/templates/components/test_radios_with_images.py::test_govuk_frontend_jinja_overrides_on_design_system_v6"
 reason = "[TODO] REMOVE/RETEST AFTER SYNCING UPSTREAM"
+
+[[test]]
+nodeid = "tests/app/main/views/service_settings/test_email_branding_requests.py::test_POST_email_branding_upload_logo_success"
+reason = "NL registers only views_nl, so the patch target differs"
+twin = ["tests/app/main/views/service_settings/test_email_branding_requests_nl.py::test_POST_email_branding_upload_logo_success"]
+
+[[test]]
+nodeid = "tests/app/main/views/service_settings/test_email_branding_requests.py::test_POST_email_branding_set_alt_text_creates_branding_and_redirects_if_service_has_no_org"
+reason = "NL registers only views_nl, so the patch target differs"
+twin = ["tests/app/main/views/service_settings/test_email_branding_requests_nl.py::test_POST_email_branding_set_alt_text_creates_branding_and_redirects_if_service_has_no_org"]
+
+[[test]]
+nodeid = "tests/app/main/views/service_settings/test_email_branding_requests.py::test_POST_email_branding_set_alt_text_creates_branding_sets_org_default_if_appropriate"
+reason = "NL registers only views_nl, so the patch target differs"
+twin = ["tests/app/main/views/service_settings/test_email_branding_requests_nl.py::test_POST_email_branding_set_alt_text_creates_branding_sets_org_default_if_appropriate"]
+
+[[test]]
+nodeid = "tests/app/main/views/test_api_integration.py::test_api_keys_page_empty_when_no_api_keys_set_up"
+reason = "Translation issue"
+twin = ["tests/app/main/views/test_api_integration_nl.py::test_api_keys_page_empty_when_no_api_keys_set_up"]
+
+[[test]]
+nodeid = "tests/app/main/views/test_api_integration.py::test_api_keys_page_shows_api_keys_with_creation_and_usage_info"
+reason = "Translation issue"
+twin = ["tests/app/main/views/test_api_integration_nl.py::test_api_keys_page_shows_api_keys_with_creation_and_usage_info"]
+
+[[test]]
+nodeid = "tests/app/main/views/test_api_integration.py::test_api_keys_page_with_multiple_old_keys"
+reason = "Translation issue"
+twin = ["tests/app/main/views/test_api_integration_nl.py::test_api_keys_page_with_multiple_old_keys"]
+
+[[test]]
+nodeid = "tests/app/main/views/test_letter_branding.py::test_platform_admin_confirm_archive_letter_branding"
+reason = "Translation issue"
+twin = ["tests/app/main/views/test_letter_branding_nl.py::test_platform_admin_confirm_archive_letter_branding"]
+
+[[test]]
+nodeid = "tests/app/main/views/test_letter_branding.py::test_platform_admin_confirm_archive_letter_branding_that_is_in_use"
+reason = "Translation issue"
+twin = ["tests/app/main/views/test_letter_branding_nl.py::test_platform_admin_confirm_archive_letter_branding_that_is_in_use"]
+
+[[test]]
+nodeid = "tests/app/main/views/test_email_preview.py::test_displays_custom_brand_is_only_for_authenticated_users"
+reason = "The default NL banner links to NotifyNL"
+twin = ["tests/app/main/views/test_email_preview_nl.py::test_displays_custom_brand_is_only_for_authenticated_users"]
+
+[[test]]
+nodeid = "tests/app/main/views/service_settings/test_service_settings.py::test_switch_service_channels_on_and_off_when_form_is_shown"
+reason = "Translation issue"
+twin = ["tests/app/main/views/service_settings/test_service_settings_nl.py::test_switch_service_channels_on_and_off_when_form_is_shown"]
+
+[[test]]
+nodeid = "tests/app/main/views/service_settings/test_service_settings.py::test_set_sms_page_markup"
+reason = "NL has no SMS terms step"
+not_applicable = "ADR upstream-divergences 0087"
+
+[[test]]
+nodeid = "tests/app/main/views/service_settings/test_service_settings.py::test_switch_sms_on_from_tasklist_form_when_tasks_are_complete"
+reason = "NL has no SMS terms step"
+not_applicable = "ADR upstream-divergences 0087"
+
+[[test]]
+nodeid = "tests/app/main/views/service_settings/test_service_settings.py::test_switch_sms_on_from_tasklist_form_when_tasks_are_not_complete"
+reason = "NL has no SMS terms step"
+not_applicable = "ADR upstream-divergences 0087"
+
+[[test]]
+nodeid = "tests/app/main/views/service_settings/test_service_settings.py::test_service_settings_page_when_terms_of_free_allowance_have_been_agreed"
+reason = "NL has no SMS terms step"
+not_applicable = "ADR upstream-divergences 0087"
+
+[[test]]
+nodeid = "tests/app/main/views/service_settings/test_service_settings.py::test_ready_to_go_live[True-True-False-True-True-True-False-False-0-1-0-True-False-True-True]"
+reason = "NL has no SMS terms step"
+not_applicable = "ADR upstream-divergences 0087"
+
+[[test]]
+nodeid = "tests/app/main/views/test_make_your_service_live.py::test_should_check_confirm_service_name_task"
+reason = "Translation issue"
+twin = ["tests/app/main/views/test_make_your_service_live_nl.py::test_should_check_confirm_service_name_task"]
+
+[[test]]
+nodeid = "tests/app/main/views/test_make_your_service_live.py::test_free_allowance_confirmation_task_only_appears_if_service_will_send_sms"
+reason = "NL has no SMS terms step"
+not_applicable = "ADR upstream-divergences 0087"
+
+[[test]]
+nodeid = "tests/app/main/views/test_make_your_service_live.py::test_should_check_terms_of_free_allowance_task"
+reason = "NL has no SMS terms step"
+not_applicable = "ADR upstream-divergences 0087"
+
+[[test]]
+nodeid = "tests/app/main/views/test_org_member_make_service_live.py::test_get_org_member_make_service_live_unique_service_displays_estimated_volumes_and_next_step"
+reason = "NL has no free SMS allowance step"
+not_applicable = "ADR upstream-divergences 0087"
+
+[[test]]
+nodeid = "tests/app/main/views/test_dashboard.py::test_live_dashboard_page_uses_live_updates_url"
+reason = "NL has no live dashboard page"
+not_applicable = "ADR upstream-divergences 0086"
+
+[[test]]
+nodeid = "tests/app/main/views/test_dashboard.py::test_live_dashboard_updates_use_live_template_statistics"
+reason = "NL has no live dashboard page"
+not_applicable = "ADR upstream-divergences 0086"
+
+[[test]]
+nodeid = "tests/app/main/views/test_manage_users.py::test_download_csv_of_users_includes_organisation_name"
+reason = "Translation issue"
+twin = ["tests/app/main/views/test_manage_users_nl.py::test_download_csv_of_users_includes_organisation_name"]
+
+[[test]]
+nodeid = "tests/app/main/views/test_manage_users.py::test_manage_users_shows_last_logged_in_date_when_service_does_not_have_email_auth_enabled"
+reason = "Translation issue"
+twin = ["tests/app/main/views/test_manage_users_nl.py::test_manage_users_shows_last_logged_in_date_when_service_does_not_have_email_auth_enabled"]
+
+[[test]]
+nodeid = "tests/app/main/views/test_manage_users.py::test_manage_users_shows_last_logged_in_date_when_service_has_email_auth_enabled"
+reason = "Translation issue"
+twin = ["tests/app/main/views/test_manage_users_nl.py::test_manage_users_shows_last_logged_in_date_when_service_has_email_auth_enabled"]
+
+[[test]]
+nodeid = "tests/app/main/views/test_manage_users.py::test_edit_user_permissions_page_shows_last_signed_in_date"
+reason = "Translation issue"
+twin = ["tests/app/main/views/test_manage_users_nl.py::test_edit_user_permissions_page_shows_last_signed_in_date"]
+
+[[test]]
+nodeid = "tests/app/main/views/test_notifications.py::test_notification_status_page_shows_cost_of_text_message"
+reason = "SMS costs are not shown in NL"
+counterpart = ["tests/app/main/views/test_notifications_nl.py::test_notification_status_page_does_not_show_cost_of_text_message_nl"]
+
+[[test]]
+nodeid = "tests/app/test_formatters.py::test_format_delta_units"
+reason = "NL formats relative times in Dutch"
+twin = ["tests/app/test_formatters_nl.py::test_format_delta_units"]
+
+[[test]]
+nodeid = "tests/app/main/views/test_platform_admin.py::test_platform_admin_submit_returned_letters_shows_errors_for_invalid_references"
+reason = "Translation issue"
+twin = ["tests/app/main/views/test_platform_admin_nl.py::test_platform_admin_submit_returned_letters_shows_errors_for_invalid_references"]
+
+[[test]]
+nodeid = "tests/app/main/views/test_send.py::test_send_one_off_step_shows_radios_for_conditional"
+reason = "Translation issue"
+twin = ["tests/app/main/views/test_send_nl.py::test_send_one_off_step_shows_radios_for_conditional"]
+
+[[test]]
+nodeid = "tests/app/main/views/test_send.py::test_upload_csvfile_with_block_ofcom_protected_blocks_validates"
+reason = "Translation issue"
+twin = ["tests/app/main/views/test_send_nl.py::test_upload_csvfile_with_block_ofcom_protected_blocks_validates"]
+
+[[test]]
+nodeid = "tests/app/main/views/test_webauthn_credentials.py::test_verify_webauthn_login_clears_old_session_data"
+reason = "NL registers only views_nl, so the patch target differs"
+twin = ["tests/app/main/views/test_webauthn_credentials_nl.py::test_verify_webauthn_login_clears_old_session_data"]
+
+[[test]]
+nodeid = "tests/app/test_navigation.py::test_excluded_endpoints_are_all_found_in_app"
+reason = "NL has no live dashboard page or SMS terms step"
+counterpart = ["tests/app/test_navigation_nl.py::test_excluded_endpoints_missing_from_the_app_are_only_the_ones_nl_leaves_out"]

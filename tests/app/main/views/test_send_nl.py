@@ -7,6 +7,8 @@ from os import path
 
 import pytest
 from flask import url_for
+from notifications_utils.recipients import RecipientCSV
+from notifications_utils.template import SMSPreviewTemplate
 
 from tests import (
     sample_uuid,
@@ -850,8 +852,8 @@ def test_upload_csv_file_limits_number_of_columns_displayed_when_error(
     assert "We hebben meer dan één kolom gevonden met de naam ‘phone number’" in normalize_spaces(
         page.select_one(".banner-dangerous").text
     )
-    assert len(page.select("table th.table-field-heading")) == 512
-    assert len(page.select("table td")) == 1_024  # 512 × 2 rows of data
+    assert len(page.select(".govuk-table__head .govuk-table__header")) == 513  # 512 + visually-hidden row number
+    assert len(page.select(".govuk-table__cell")) == 1_024  # 512 × 2 rows of data (row header has a different class)
 
 
 def test_example_spreadsheet_for_letters(
@@ -905,3 +907,92 @@ def test_check_notification_does_not_show_cost_of_text_message_nl(client_request
 
     assert "Wordt in rekening gebracht" not in page.text
     assert "Will be charged" not in page.text
+
+
+@pytest.mark.parametrize(
+    "template_content",
+    (
+        pytest.param("Hello ((Under 18??You are a child))"),
+        pytest.param(
+            "Hello ((Under 18))",
+            marks=pytest.mark.xfail(raises=AssertionError),
+        ),
+    ),
+)
+def test_send_one_off_step_shows_radios_for_conditional(
+    client_request,
+    fake_uuid,
+    template_content,
+    mocker,
+):
+    mocker.patch(
+        "app.service_api_client.get_service_template",
+        return_value={
+            "data": template_json(
+                id_=fake_uuid, service_id=SERVICE_ONE_ID, name="Two week reminder", content=template_content
+            )
+        },
+    )
+
+    with client_request.session_transaction() as session:
+        session["recipient"] = "07900900900"
+        session["placeholders"] = {"phone number": "07900900900"}
+
+    page = client_request.get(
+        "main.send_one_off_step",
+        service_id=SERVICE_ONE_ID,
+        template_id=fake_uuid,
+        step_index=1,
+    )
+
+    assert not page.select("input[type=text]")
+    assert "govuk-radios--inline" in page.select_one(".govuk-radios")["class"]
+    assert normalize_spaces(page.select_one("#placeholder_value legend").text) == "Under 18"
+    assert [
+        (
+            radio["value"],
+            normalize_spaces(page.select_one(f"label[for={radio['id']}]").text),
+        )
+        for radio in page.select("input[type=radio][name=placeholder_value]")
+    ] == [
+        ("yes", "Ja"),
+        ("no", "Nee"),
+    ]
+
+
+@pytest.mark.parametrize("block_ofcom_protected_blocks", [True, False])
+def test_upload_csvfile_with_block_ofcom_protected_blocks_validates(
+    client_request,
+    mock_get_service_template,
+    mock_s3_set_metadata,
+    mock_s3_get_metadata,
+    mock_s3_upload,
+    mock_has_permissions,
+    mock_get_users_by_service,
+    mock_get_service_statistics,
+    mock_get_job_doesnt_exist,
+    mock_get_jobs,
+    fake_uuid,
+    block_ofcom_protected_blocks,
+    service_one,
+    mocker,
+):
+    if block_ofcom_protected_blocks:
+        service_one["permissions"] += ("sms", "block_ofcom_protected_block")
+    mocker.patch("app.service_api_client.get_service", return_value={"data": service_one})
+
+    mocker.patch("app.main.views_nl.send.s3download", return_value="")
+    mock_recipients = mocker.patch(
+        "app.main.views_nl.send.RecipientCSV",
+        return_value=RecipientCSV("", template=SMSPreviewTemplate({"content": "foo", "template_type": "sms"})),
+    )
+
+    client_request.post(
+        "main.send_messages",
+        service_id=fake_uuid,
+        template_id=fake_uuid,
+        _data={"file": (BytesIO(b""), "example.csv")},
+        _content_type="multipart/form-data",
+        _follow_redirects=True,
+    )
+    assert mock_recipients.call_args[1]["block_ofcom_protected_blocks"] == block_ofcom_protected_blocks

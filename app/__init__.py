@@ -22,18 +22,17 @@ from flask_login import LoginManager
 from flask_login import current_user as _current_user
 from flask_wtf import CSRFProtect
 from flask_wtf.csrf import CSRFError
-from gds_metrics import GDSMetrics
 from itsdangerous import BadSignature
 from notifications_python_client.errors import HTTPError
 from notifications_utils import request_helper
 from notifications_utils.asset_fingerprinter import asset_fingerprinter
-from notifications_utils.eventlet import EventletTimeout
 from notifications_utils.file_types import format_file_type
 from notifications_utils.formatters import (
     format_file_size,
     formatted_list,
     get_lines_with_normalised_whitespace,
 )
+from notifications_utils.greenlet import RequestHandlingTimeout
 from notifications_utils.json import FlaskRelaxedContainerJSONProvider
 from notifications_utils.logging import flask as utils_logging
 from notifications_utils.safe_string import make_string_safe_for_email_local_part, make_string_safe_for_id
@@ -56,6 +55,7 @@ from app.commands import setup_commands
 from app.config import Config, configs
 from app.event_handlers import Events
 from app.extensions import antivirus_client, redis_client, zendesk_client  # noqa
+from app.formatters import format_delta_as_html_duration  # [NOTIFYNL] language-neutral, no Dutch version needed
 from app.models.organisation import Organisation
 from app.models.service import Service
 from app.models.user import AnonymousUser, User
@@ -105,7 +105,6 @@ from app.overrides_nl.formatters import (
     format_date_normal,
     format_date_numeric,
     format_date_short,
-    format_datetime,
     format_datetime_amsterdam,
     format_datetime_human,
     format_datetime_normal,
@@ -115,6 +114,7 @@ from app.overrides_nl.formatters import (
     format_day_of_week,
     format_delta,
     format_delta_days,
+    format_delta_days_no_ago,
     format_invite_status,
     format_list_items,
     format_notification_status,
@@ -170,7 +170,6 @@ from app.utils.user_id import get_user_id_from_flask_login_session
 
 login_manager = LoginManager()
 csrf = CSRFProtect()
-metrics = GDSMetrics()
 
 current_service: Service = LocalProxy(lambda: g.current_service)  # type: ignore[assignment]
 
@@ -207,10 +206,6 @@ def create_app(application):
 
     for client in (
         # Gubbins
-        # Note, metrics purposefully first so we start measuring response times as early as possible before any
-        # other `app.before_request` handlers (introduced by any of these clients) are processed (which would
-        # otherwise mean we aren't measuring the full response time)
-        metrics,
         csrf,
         login_manager,
         request_helper,
@@ -569,8 +564,8 @@ def register_errorhandlers(application):  # noqa (C901 too complex)
             raise error
         return _error_response(500, failsafe=True)
 
-    @application.errorhandler(EventletTimeout)
-    def eventlet_timeout(error):
+    @application.errorhandler(RequestHandlingTimeout)
+    def request_handling_timeout(error):
         application.logger.exception(error)
         return _error_response(504, error_page_template=500, failsafe=True)
 
@@ -619,7 +614,6 @@ def add_template_filters(application):
         character_count,
         format_auth_type,
         format_billions,
-        format_datetime,
         format_datetime_normal,
         format_datetime_short,
         format_time,
@@ -636,7 +630,9 @@ def add_template_filters(application):
         format_datetime_amsterdam,
         format_day_of_week,
         format_delta,
+        format_delta_as_html_duration,
         format_delta_days,
+        format_delta_days_no_ago,
         format_file_size,
         format_file_type,
         format_invite_status,

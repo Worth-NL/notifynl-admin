@@ -20,6 +20,7 @@ from app.utils_nl.letters import get_letter_printing_statement
 
 
 class Job(JSONModel):
+    id: str | None
     service: Any
     template_name: str
     template_version: int
@@ -29,8 +30,8 @@ class Job(JSONModel):
     created_by: Any
     template_type: Any
     recipient: Any
-    processing_started: datetime
-    scheduled_for: datetime
+    processing_started: datetime | None
+    scheduled_for: datetime | None
 
     __sort_attribute__ = "original_file_name"
 
@@ -213,7 +214,7 @@ class ScheduledJobs(ImmediateJobs):
 
 
 class PaginatedJobs(PaginatedModelList, ImmediateJobs):
-    statuses = None
+    statuses: set[str] = set()
 
     @staticmethod
     def _get_items(*args, **kwargs):
@@ -223,7 +224,7 @@ class PaginatedJobs(PaginatedModelList, ImmediateJobs):
         super().__init__(
             service_id,
             contact_list_id=contact_list_id,
-            statuses=self.statuses,
+            statuses=self.statuses or None,
             page=page,
             limit_days=limit_days,
         )

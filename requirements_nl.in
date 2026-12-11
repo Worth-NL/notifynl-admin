@@ -15,14 +15,32 @@ pyexcel-odsr~=0.6
 notifications-python-client~=12.1
 fido2~=2.2
 
-git+https://github.com/alphagov/gds_metrics_python.git@6f1840a57b6fb1ee40b7e84f2f18ec229de8aa72
-
 # Run `make bump-utils` to update to the latest version
-notifications-utils @ git+https://github.com/Worth-NL/notifynl-utils.git@102.0.6
+# [NOTIFYNL] Commit on the utils sync branch until the 103.0.0 tag exists (ADR cross-cutting 0015)
+notifications-utils @ git+https://github.com/Worth-NL/notifynl-utils.git@c32a35704064ffea4f1be474cd4a4ea3f86a2852
 
 notifynl-frontend-jinja @ git+https://github.com/Worth-NL/LandRegistry-frontend-jinja@20261008.8
 
 sentry-sdk[flask]~=2.63
+
+opentelemetry-distro[otlp]
+opentelemetry-instrumentation-asyncio
+opentelemetry-instrumentation-dbapi
+opentelemetry-instrumentation-exceptions
+opentelemetry-instrumentation-logging
+opentelemetry-instrumentation-sqlite3
+opentelemetry-instrumentation-threading
+opentelemetry-instrumentation-urllib
+opentelemetry-instrumentation-wsgi
+opentelemetry-instrumentation-boto3sqs
+opentelemetry-instrumentation-botocore
+opentelemetry-instrumentation-click
+opentelemetry-instrumentation-flask
+opentelemetry-instrumentation-grpc
+opentelemetry-instrumentation-jinja2
+opentelemetry-instrumentation-redis
+opentelemetry-instrumentation-requests
+opentelemetry-instrumentation-urllib3
 
 # [NOTIFYNL] vulnerability pins
 PyJWT>=2.15.0

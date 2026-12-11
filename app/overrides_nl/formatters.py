@@ -67,10 +67,6 @@ def convert_to_boolean(value):
     return value
 
 
-def format_datetime(date):
-    return f"{format_date(date)} om {format_time(date)}"
-
-
 def format_datetime_normal(date):
     return f"{format_date_normal(date)} om {format_time(date)}"
 
@@ -157,13 +153,22 @@ def _format_datetime_short(datetime):
     return _translate_weekday_and_month(datetime.strftime("%d %B").lstrip("0"))
 
 
-def naturaltime_without_indefinite_article(date):
+def naturaltime_without_indefinite_article(delta):
+    if 14 <= delta.days < 30:
+        return f"{round(delta.days / 7)} weken geleden"
     humanize.i18n.activate("nl_NL")
     return re.sub(
         "^een (.*) geleden$",
         lambda match: f"1 {match.group(1)} geleden",
-        humanize.naturaltime(date),
+        humanize.naturaltime(delta),
     )
+
+
+def naturaltime_without_indefinite_article_no_ago(delta):
+    if 14 <= delta.days < 30:
+        return f"{round(delta.days / 7)} weken"
+    humanize.i18n.activate("nl_NL")
+    return re.sub("^een ", "1 ", humanize.naturaldelta(delta))
 
 
 def format_delta(date):
@@ -183,6 +188,13 @@ def format_delta_days(date, numeric_prefix=""):
     if date.strftime("%Y-%m-%d") == (now - timedelta(days=1)).strftime("%Y-%m-%d"):
         return "gisteren"
     return numeric_prefix + naturaltime_without_indefinite_article(now - date)
+
+
+def format_delta_days_no_ago(date):
+    delta = datetime.now(UTC) - utc_string_to_aware_gmt_datetime(date)
+    if delta < timedelta(days=1):
+        return "1 dag"
+    return naturaltime_without_indefinite_article_no_ago(delta)
 
 
 def valid_phone_number(phone_number):

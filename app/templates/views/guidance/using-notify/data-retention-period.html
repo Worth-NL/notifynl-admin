@@ -1,5 +1,6 @@
 {% extends "content_template.html" %}
 {% from "components/service-link.html" import service_link %}
+{% from "components/govuk-page-header.html" import govuk_page_header %}
 
 {# Used by the content_template.html layout, prefixes the "navigation" accessible name #}
 {% set navigation_label_prefix = 'Using Notify' %}
@@ -10,7 +11,7 @@
 
 {% block content_column_content %}
 
-  <h1 class="heading-large">Data retention period</h1>
+  {{ govuk_page_header('Data retention period') }}
 
   <p class="govuk-body">For security, GOV.UK Notify only keeps a temporary record of:</p>
 
@@ -23,7 +24,7 @@
 
   <p class="govuk-body">Once the data has been deleted, we cannot retrieve it.</p>
 
-  <h2 class="heading-medium">How to download a report of your sent messages</h2>
+  <h2 class="govuk-heading-m">How to download a report of your sent messages</h2>
     
   <ol class="govuk-list govuk-list--bullet">
     <li>Go to the dashboard.</li>
@@ -33,7 +34,7 @@
 
   <p class="govuk-body">We strongly recommend that you do this on a regular basis.</p>
 
-  <h2 class="heading-medium">How to change your data retention period</h2>
+  <h2 class="govuk-heading-m">How to change your data retention period</h2>
 
   <ol class="govuk-list govuk-list--number">
     <li>Go to the {{ service_link(current_service, 'main.service_settings', 'Settings') }} page.</li>
